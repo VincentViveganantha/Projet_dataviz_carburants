@@ -1,0 +1,33 @@
+﻿domaine;controle;nb;total;taux_%;regle_de_traitement
+Unicité;Identifiant station dupliqué;0;9820;0.0;Rejet (clé primaire)
+Unicité;Même adresse + code postal;28;9820;0.3;Conservé, signalé (stations distinctes possibles : autoroute sens 1/2)
+Complétude;Station sans aucun prix publié;565;9820;5.8;Station chargée dans DIM_STATION, aucune ligne dans FAIT_PRIX
+Complétude;Prix Gazole absent;856;9820;8.7;Normal si carburant non distribué : pas de ligne de fait
+Complétude;Prix SP95 absent;7112;9820;72.4;Normal si carburant non distribué : pas de ligne de fait
+Complétude;Prix SP98 absent;2897;9820;29.5;Normal si carburant non distribué : pas de ligne de fait
+Complétude;Prix E10 absent;2683;9820;27.3;Normal si carburant non distribué : pas de ligne de fait
+Complétude;Prix E85 absent;6058;9820;61.7;Normal si carburant non distribué : pas de ligne de fait
+Complétude;Prix GPLc absent;8315;9820;84.7;Normal si carburant non distribué : pas de ligne de fait
+Fraîcheur;Prix Gazole > 30 j;366;8964;4.1;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix Gazole aberrant (IQR x3 par segment route/autoroute);50;8964;0.6;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Fraîcheur;Prix SP95 > 30 j;293;2708;10.8;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix SP95 aberrant (IQR x3 par segment route/autoroute);4;2708;0.1;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Fraîcheur;Prix SP98 > 30 j;340;6923;4.9;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix SP98 aberrant (IQR x3 par segment route/autoroute);6;6923;0.1;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Fraîcheur;Prix E10 > 30 j;204;7137;2.9;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix E10 aberrant (IQR x3 par segment route/autoroute);7;7137;0.1;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Fraîcheur;Prix E85 > 30 j;301;3762;8.0;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix E85 aberrant (IQR x3 par segment route/autoroute);61;3762;1.6;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Fraîcheur;Prix GPLc > 30 j;368;1505;24.5;Chargé avec flag EST_PERIME = 1, exclu des KPI de prix par défaut
+Validité;Prix GPLc aberrant (IQR x3 par segment route/autoroute);10;1505;0.7;Chargé avec flag EST_ABERRANT = 1, exclu des KPI, liste envoyée en rejet
+Format;Code postal ≠ 5 caractères;0;9820;0.0;Rejet
+Validité;Coordonnées hors métropole (après division par 100 000);0;9820;0.0;Coordonnées mises à NULL, station conservée
+Cohérence;Début du code postal ≠ code département;15;9820;0.2;Signalé (cas réels : communes limitrophes), le département de la source fait foi
+Cohérence;Gazole déclaré disponible sans prix;0;9820;0.0;Signalé
+Cohérence;SP95 déclaré disponible sans prix;0;9820;0.0;Signalé
+Cohérence;SP98 déclaré disponible sans prix;0;9820;0.0;Signalé
+Cohérence;E10 déclaré disponible sans prix;0;9820;0.0;Signalé
+Cohérence;E85 déclaré disponible sans prix;0;9820;0.0;Signalé
+Cohérence;GPLc déclaré disponible sans prix;0;9820;0.0;Signalé
+Structure;Champ 'prix' JSON non parsable;0;9255;0.0;Rejet de la ligne prix
+Structure;Services contenant 'Butane, Propane' (virgule interne);6065;9820;61.8;Remplacement par 'Butane/Propane' avant découpage

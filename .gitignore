@@ -1,0 +1,24 @@
+# Données brutes volumineuses : à télécharger (voir data/README.md)
+data/*.csv
+data/raw/
+*.csv.gz
+
+
+# Extraits Tableau (lourds, régénérables)
+*.hyper
+*.tde
+
+# Secrets / identifiants : ne jamais publier
+.env
+*.env
+*.pem
+*credentials*
+*password*
+*.dsn
+
+# Divers
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db
+~$*
