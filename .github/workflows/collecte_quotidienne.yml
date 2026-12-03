@@ -1,0 +1,29 @@
+# Collecte automatique chaque jour → MongoDB Atlas
+# Secret à créer dans Settings > Secrets and variables > Actions : MONGO_URI
+name: Collecte quotidienne
+
+on:
+  schedule:
+    - cron: "37 4 * * *"    # 04:37 UTC = 05:37 à Paris en hiver (GitHub peut retarder le lancement)
+  workflow_dispatch: {}      # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: read
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements-collecte.txt
+      - name: Lancer la collecte
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          MONGO_DB: carburants
+        run: python scripts/collecte.py
