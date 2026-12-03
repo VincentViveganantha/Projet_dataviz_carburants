@@ -1,6 +1,10 @@
 # Données brutes volumineuses : à télécharger (voir data/README.md)
 data/*.csv
 data/raw/
+data/*.json
+data/*.zip
+data/*.xml
+data/*.parquet
 *.csv.gz
 
 
