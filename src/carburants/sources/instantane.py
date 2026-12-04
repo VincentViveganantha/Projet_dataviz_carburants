@@ -38,15 +38,19 @@ def _nombre(valeur) -> float | None:
 
 
 def _date_heure(valeur) -> datetime | None:
-    """Texte ISO (« 2026-12-03T06:12:00+01:00 ») → datetime UTC.
-    Sans fuseau, l'heure est celle de Paris (heure légale des stations françaises)."""
+    """Texte ISO de l'API → datetime UTC.
+
+    L'API donne l'heure légale de Paris, mais l'étiquette « +00:00 » (UTC). Vérifié le 04/12/2026 :
+    pour un même prix, sa date maj avait exactement 1 h d'avance (heure d'hiver) sur celle du fichier
+    annuel officiel. On lit donc l'heure affichée comme une heure de Paris, quel que soit son fuseau,
+    puis on la convertit en UTC (changement d'heure été / hiver compris)."""
     if not valeur:
         return None
     try:
         d = datetime.fromisoformat(str(valeur).replace("Z", "+00:00"))
     except ValueError:
         return None
-    return (d if d.tzinfo else d.replace(tzinfo=ZoneInfo(FUSEAU))).astimezone(timezone.utc)
+    return d.replace(tzinfo=ZoneInfo(FUSEAU)).astimezone(timezone.utc)
 
 
 def _liste(valeur) -> list[str]:
@@ -154,7 +158,8 @@ def transformer(enregistrements: list[dict], jour: date, collecte_le: datetime):
             controle["sans_prix"] += 1
         if prix or ruptures:
             releves.append({"station_id": station_id, "date_releve": jour,
-                            "collecte_le": collecte_le, "prix": prix, "ruptures": ruptures})
+                            "collecte_le": collecte_le, "prix": prix, "ruptures": ruptures,
+                            "fuseau_maj": FUSEAU})     # marque des relevés aux heures corrigées
     controle["stations"] = len(stations)
     controle["releves"] = len(releves)
     controle["prix"] = sum(len(r["prix"]) for r in releves)
