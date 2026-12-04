@@ -20,6 +20,11 @@ data/*.parquet
 *password*
 *.dsn
 
+# Environnement Python local (recréé par pip install)
+.venv/
+venv/
+.idea/
+
 # Divers
 __pycache__/
 *.log
