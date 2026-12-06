@@ -7,6 +7,10 @@ data/*.xml
 data/*.parquet
 *.csv.gz
 
+# Résultats régénérables (pipelines, cartes du jour)
+data/resultats/
+cartes/
+
 
 # Extraits Tableau (lourds, régénérables)
 *.hyper
