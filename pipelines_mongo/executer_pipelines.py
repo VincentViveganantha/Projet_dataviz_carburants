@@ -1,0 +1,107 @@
+"""Exécute les pipelines de l'étape 2b sur MongoDB Atlas, et les exporte pour Compass.
+
+    python pipelines_mongo/executer_pipelines.py                     # les 4 pipelines, résultats affichés + CSV
+    python pipelines_mongo/executer_pipelines.py 02_surcout_autoroute  # un seul pipeline
+    python pipelines_mongo/executer_pipelines.py --sauver            # + écrit les collections ind_* ($out)
+    python pipelines_mongo/executer_pipelines.py --exporter-json     # écrit compass/*.json, sans base
+"""
+
+import argparse
+import csv
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from pipelines import PIPELINES  # noqa: E402
+
+DOSSIER_CSV = RACINE / "data" / "resultats"
+DOSSIER_COMPASS = Path(__file__).resolve().parent / "compass"
+
+
+def aplatir(doc, prefixe=""):
+    """{"a": {"b": 1}} -> {"a.b": 1} ; les listes deviennent du JSON ; les dates, du texte ISO."""
+    ligne = {}
+    for cle, valeur in doc.items():
+        nom = f"{prefixe}{cle}"
+        if isinstance(valeur, dict):
+            ligne.update(aplatir(valeur, nom + "."))
+        elif isinstance(valeur, list):
+            ligne[nom] = json.dumps(valeur, ensure_ascii=False, default=str)
+        elif isinstance(valeur, datetime):
+            ligne[nom] = valeur.date().isoformat() if valeur.hour == valeur.minute == 0 else valeur.isoformat()
+        else:
+            ligne[nom] = valeur
+    return ligne
+
+
+def afficher(nom, resultats, n=12):
+    print(f"\n=== {nom} : {len(resultats)} lignes ===")
+    lignes = [aplatir(d) for d in resultats[:n]]
+    if not lignes:
+        print("(aucun résultat)")
+        return
+    colonnes = list(lignes[0])
+    largeurs = {c: max(len(c), *(len(str(l.get(c, ""))) for l in lignes)) for c in colonnes}
+    print("  ".join(c.ljust(largeurs[c]) for c in colonnes))
+    for l in lignes:
+        print("  ".join(str(l.get(c, "")).ljust(largeurs[c]) for c in colonnes))
+    if len(resultats) > n:
+        print(f"... ({len(resultats) - n} lignes de plus dans le CSV)")
+
+
+def ecrire_csv(nom, resultats):
+    if not resultats:
+        return
+    DOSSIER_CSV.mkdir(parents=True, exist_ok=True)
+    lignes = [aplatir(d) for d in resultats]
+    colonnes = list(dict.fromkeys(c for l in lignes for c in l))
+    chemin = DOSSIER_CSV / f"{nom}.csv"
+    with open(chemin, "w", newline="", encoding="utf-8-sig") as f:        # utf-8-sig : accents lisibles dans Excel
+        w = csv.DictWriter(f, fieldnames=colonnes, delimiter=";")
+        w.writeheader()
+        w.writerows(lignes)
+    print(f"CSV : {chemin}")
+
+
+def exporter_json():
+    DOSSIER_COMPASS.mkdir(exist_ok=True)
+    for nom, (collection, pipeline, _) in PIPELINES.items():
+        chemin = DOSSIER_COMPASS / f"{nom}.json"
+        chemin.write_text(json.dumps(pipeline, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"{chemin.name:<32} à coller dans Compass, collection « {collection} »")
+
+
+def main():
+    p = argparse.ArgumentParser(description="Pipelines MongoDB de l'étape 2b")
+    p.add_argument("noms", nargs="*", choices=[[], *PIPELINES], default=[],
+                   help="pipelines à lancer (par défaut : tous)")
+    p.add_argument("--sauver", action="store_true", help="écrit le résultat dans les collections ind_* ($out)")
+    p.add_argument("--exporter-json", action="store_true", help="écrit compass/*.json et s'arrête")
+    args = p.parse_args()
+
+    if args.exporter_json:
+        exporter_json()
+        return 0
+
+    from carburants.db import connexion
+    db = connexion()
+    for nom in args.noms or PIPELINES:
+        collection, pipeline, cible = PIPELINES[nom]
+        if args.sauver:
+            list(db[collection].aggregate(pipeline + [{"$out": cible}], allowDiskUse=True))
+            resultats = list(db[cible].find({}, {"_id": 0}))
+            print(f"\n{nom} -> collection {cible} remplacée")
+        else:
+            resultats = list(db[collection].aggregate(pipeline, allowDiskUse=True))
+        afficher(nom, resultats)
+        ecrire_csv(nom, resultats)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

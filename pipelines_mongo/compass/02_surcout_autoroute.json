@@ -1,0 +1,290 @@
+[
+  {
+    "$match": {
+      "$expr": {
+        "$gte": [
+          "$date_releve",
+          {
+            "$dateSubtract": {
+              "startDate": "$$NOW",
+              "unit": "day",
+              "amount": 7
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$setWindowFields": {
+      "output": {
+        "dernier_jour": {
+          "$max": "$date_releve"
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$eq": [
+          "$date_releve",
+          "$dernier_jour"
+        ]
+      }
+    }
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "prix": {
+        "$objectToArray": {
+          "$ifNull": [
+            "$prix",
+            {}
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$unwind": "$prix"
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "carburant": "$prix.k",
+      "valeur": "$prix.v.valeur",
+      "maj": "$prix.v.maj"
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$and": [
+          {
+            "$gte": [
+              "$valeur",
+              0.5
+            ]
+          },
+          {
+            "$lte": [
+              "$valeur",
+              4.0
+            ]
+          },
+          {
+            "$gte": [
+              "$maj",
+              {
+                "$dateSubtract": {
+                  "startDate": "$date_releve",
+                  "unit": "day",
+                  "amount": 30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "stations",
+      "localField": "station_id",
+      "foreignField": "_id",
+      "as": "station"
+    }
+  },
+  {
+    "$unwind": "$station"
+  },
+  {
+    "$match": {
+      "station.type_route": {
+        "$in": [
+          "R",
+          "A"
+        ]
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "carburant": "$carburant",
+        "type_route": "$station.type_route"
+      },
+      "date_releve": {
+        "$first": "$date_releve"
+      },
+      "nb": {
+        "$sum": 1
+      },
+      "mediane": {
+        "$median": {
+          "input": "$valeur",
+          "method": "approximate"
+        }
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": "$_id.carburant",
+      "date_releve": {
+        "$first": "$date_releve"
+      },
+      "mediane_route": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$_id.type_route",
+                "R"
+              ]
+            },
+            "$mediane",
+            null
+          ]
+        }
+      },
+      "mediane_autoroute": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$_id.type_route",
+                "A"
+              ]
+            },
+            "$mediane",
+            null
+          ]
+        }
+      },
+      "nb_route": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$_id.type_route",
+                "R"
+              ]
+            },
+            "$nb",
+            null
+          ]
+        }
+      },
+      "nb_autoroute": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$_id.type_route",
+                "A"
+              ]
+            },
+            "$nb",
+            null
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "mediane_route": {
+        "$ne": null
+      },
+      "mediane_autoroute": {
+        "$ne": null
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "ecart": {
+        "$subtract": [
+          "$mediane_autoroute",
+          "$mediane_route"
+        ]
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "carburant": "$_id",
+      "date_releve": 1,
+      "nb_route": 1,
+      "nb_autoroute": 1,
+      "mediane_route": {
+        "$round": [
+          "$mediane_route",
+          3
+        ]
+      },
+      "mediane_autoroute": {
+        "$round": [
+          "$mediane_autoroute",
+          3
+        ]
+      },
+      "surcout_cts": {
+        "$round": [
+          {
+            "$multiply": [
+              "$ecart",
+              100
+            ]
+          },
+          1
+        ]
+      },
+      "surcout_pct": {
+        "$round": [
+          {
+            "$multiply": [
+              {
+                "$divide": [
+                  "$ecart",
+                  "$mediane_route"
+                ]
+              },
+              100
+            ]
+          },
+          1
+        ]
+      },
+      "surcout_plein_eur": {
+        "$round": [
+          {
+            "$multiply": [
+              "$ecart",
+              50
+            ]
+          },
+          2
+        ]
+      },
+      "fiable": {
+        "$gte": [
+          "$nb_autoroute",
+          30
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "surcout_pct": -1
+    }
+  }
+]

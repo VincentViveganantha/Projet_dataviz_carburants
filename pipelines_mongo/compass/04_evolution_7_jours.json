@@ -1,0 +1,221 @@
+[
+  {
+    "$group": {
+      "_id": null,
+      "dernier_jour": {
+        "$max": "$jour"
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "prix_departement_jour",
+      "let": {
+        "dj": "$dernier_jour"
+      },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": {
+              "$and": [
+                {
+                  "$gte": [
+                    "$jour",
+                    {
+                      "$dateSubtract": {
+                        "startDate": "$$dj",
+                        "unit": "day",
+                        "amount": 7
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$lte": [
+                    "$jour",
+                    "$$dj"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "as": "d"
+    }
+  },
+  {
+    "$unwind": "$d"
+  },
+  {
+    "$replaceWith": {
+      "$mergeObjects": [
+        "$d",
+        {
+          "dernier_jour": "$dernier_jour"
+        }
+      ]
+    }
+  },
+  {
+    "$addFields": {
+      "j7": {
+        "$dateSubtract": {
+          "startDate": "$dernier_jour",
+          "unit": "day",
+          "amount": 7
+        }
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "code_departement": "$code_departement",
+        "carburant": "$carburant"
+      },
+      "dernier_jour": {
+        "$first": "$dernier_jour"
+      },
+      "prix_jour": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$jour",
+                "$dernier_jour"
+              ]
+            },
+            "$prix_median",
+            null
+          ]
+        }
+      },
+      "prix_j7": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$jour",
+                "$j7"
+              ]
+            },
+            "$prix_median",
+            null
+          ]
+        }
+      },
+      "nb_stations": {
+        "$max": {
+          "$cond": [
+            {
+              "$eq": [
+                "$jour",
+                "$dernier_jour"
+              ]
+            },
+            "$nb_stations",
+            null
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "prix_jour": {
+        "$ne": null
+      },
+      "prix_j7": {
+        "$ne": null
+      },
+      "nb_stations": {
+        "$gte": 5
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "variation": {
+        "$subtract": [
+          "$prix_jour",
+          "$prix_j7"
+        ]
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "departements",
+      "localField": "_id.code_departement",
+      "foreignField": "_id",
+      "as": "dep"
+    }
+  },
+  {
+    "$unwind": {
+      "path": "$dep",
+      "preserveNullAndEmptyArrays": true
+    }
+  },
+  {
+    "$setWindowFields": {
+      "partitionBy": "$_id.carburant",
+      "sortBy": {
+        "variation": -1
+      },
+      "output": {
+        "rang_hausse": {
+          "$rank": {}
+        }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "code_departement": "$_id.code_departement",
+      "carburant": "$_id.carburant",
+      "departement": "$dep.departement",
+      "region": "$dep.region",
+      "dernier_jour": 1,
+      "nb_stations": 1,
+      "prix_j7": 1,
+      "prix_jour": 1,
+      "variation_cts": {
+        "$round": [
+          {
+            "$multiply": [
+              "$variation",
+              100
+            ]
+          },
+          1
+        ]
+      },
+      "variation_pct": {
+        "$round": [
+          {
+            "$multiply": [
+              {
+                "$divide": [
+                  "$variation",
+                  "$prix_j7"
+                ]
+              },
+              100
+            ]
+          },
+          2
+        ]
+      },
+      "rang_hausse": 1
+    }
+  },
+  {
+    "$sort": {
+      "carburant": 1,
+      "rang_hausse": 1
+    }
+  }
+]

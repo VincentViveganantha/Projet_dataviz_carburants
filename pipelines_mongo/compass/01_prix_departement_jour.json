@@ -1,0 +1,255 @@
+[
+  {
+    "$match": {
+      "$expr": {
+        "$gte": [
+          "$date_releve",
+          {
+            "$dateSubtract": {
+              "startDate": "$$NOW",
+              "unit": "day",
+              "amount": 7
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$setWindowFields": {
+      "output": {
+        "dernier_jour": {
+          "$max": "$date_releve"
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$eq": [
+          "$date_releve",
+          "$dernier_jour"
+        ]
+      }
+    }
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "prix": {
+        "$objectToArray": {
+          "$ifNull": [
+            "$prix",
+            {}
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$unwind": "$prix"
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "carburant": "$prix.k",
+      "valeur": "$prix.v.valeur",
+      "maj": "$prix.v.maj"
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$and": [
+          {
+            "$gte": [
+              "$valeur",
+              0.5
+            ]
+          },
+          {
+            "$lte": [
+              "$valeur",
+              4.0
+            ]
+          },
+          {
+            "$gte": [
+              "$maj",
+              {
+                "$dateSubtract": {
+                  "startDate": "$date_releve",
+                  "unit": "day",
+                  "amount": 30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "stations",
+      "localField": "station_id",
+      "foreignField": "_id",
+      "as": "station"
+    }
+  },
+  {
+    "$unwind": "$station"
+  },
+  {
+    "$group": {
+      "_id": {
+        "code_departement": "$station.code_departement",
+        "carburant": "$carburant"
+      },
+      "departement": {
+        "$first": "$station.departement"
+      },
+      "region": {
+        "$first": "$station.region"
+      },
+      "date_releve": {
+        "$first": "$date_releve"
+      },
+      "nb_stations": {
+        "$sum": 1
+      },
+      "prix_median": {
+        "$median": {
+          "input": "$valeur",
+          "method": "approximate"
+        }
+      },
+      "quartiles": {
+        "$percentile": {
+          "input": "$valeur",
+          "p": [
+            0.25,
+            0.75
+          ],
+          "method": "approximate"
+        }
+      },
+      "prix_min": {
+        "$min": "$valeur"
+      },
+      "prix_max": {
+        "$max": "$valeur"
+      }
+    }
+  },
+  {
+    "$match": {
+      "nb_stations": {
+        "$gte": 5
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "q1": {
+        "$arrayElemAt": [
+          "$quartiles",
+          0
+        ]
+      },
+      "q3": {
+        "$arrayElemAt": [
+          "$quartiles",
+          1
+        ]
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "iqr": {
+        "$round": [
+          {
+            "$subtract": [
+              "$q3",
+              "$q1"
+            ]
+          },
+          3
+        ]
+      },
+      "ecart_plein_eur": {
+        "$round": [
+          {
+            "$multiply": [
+              {
+                "$subtract": [
+                  "$q3",
+                  "$q1"
+                ]
+              },
+              50
+            ]
+          },
+          2
+        ]
+      }
+    }
+  },
+  {
+    "$setWindowFields": {
+      "partitionBy": "$_id.carburant",
+      "sortBy": {
+        "prix_median": -1
+      },
+      "output": {
+        "rang_plus_cher": {
+          "$rank": {}
+        }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "code_departement": "$_id.code_departement",
+      "carburant": "$_id.carburant",
+      "departement": 1,
+      "region": 1,
+      "date_releve": 1,
+      "nb_stations": 1,
+      "prix_median": {
+        "$round": [
+          "$prix_median",
+          3
+        ]
+      },
+      "q1": {
+        "$round": [
+          "$q1",
+          3
+        ]
+      },
+      "q3": {
+        "$round": [
+          "$q3",
+          3
+        ]
+      },
+      "iqr": 1,
+      "ecart_plein_eur": 1,
+      "prix_min": 1,
+      "prix_max": 1,
+      "rang_plus_cher": 1
+    }
+  },
+  {
+    "$sort": {
+      "carburant": 1,
+      "rang_plus_cher": 1
+    }
+  }
+]
