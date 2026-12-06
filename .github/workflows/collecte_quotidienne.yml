@@ -28,3 +28,14 @@ jobs:
           MONGO_URI: ${{ secrets.MONGO_URI }}
           MONGO_DB: carburants
         run: python scripts/collecte.py
+      - name: Construire la carte du jour
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          MONGO_DB: carburants
+        run: python scripts/carte_collecte.py
+      - name: Publier la carte
+        uses: actions/upload-artifact@v4
+        with:
+          name: carte-du-jour
+          path: cartes/
+          retention-days: 14
