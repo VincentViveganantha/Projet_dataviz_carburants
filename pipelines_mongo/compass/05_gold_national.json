@@ -1,0 +1,456 @@
+[
+  {
+    "$match": {
+      "$expr": {
+        "$gte": [
+          "$date_releve",
+          {
+            "$dateSubtract": {
+              "startDate": "$$NOW",
+              "unit": "day",
+              "amount": 7
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$setWindowFields": {
+      "output": {
+        "dernier_jour": {
+          "$max": "$date_releve"
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$eq": [
+          "$date_releve",
+          "$dernier_jour"
+        ]
+      }
+    }
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "prix": {
+        "$objectToArray": {
+          "$ifNull": [
+            "$prix",
+            {}
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$unwind": "$prix"
+  },
+  {
+    "$project": {
+      "station_id": 1,
+      "date_releve": 1,
+      "carburant": "$prix.k",
+      "valeur": "$prix.v.valeur",
+      "maj": "$prix.v.maj",
+      "change_ce_jour": {
+        "$eq": [
+          {
+            "$dateToString": {
+              "date": "$prix.v.maj",
+              "format": "%Y-%m-%d",
+              "timezone": "Europe/Paris"
+            }
+          },
+          {
+            "$dateToString": {
+              "date": "$date_releve",
+              "format": "%Y-%m-%d"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$match": {
+      "$expr": {
+        "$and": [
+          {
+            "$gte": [
+              "$valeur",
+              0.5
+            ]
+          },
+          {
+            "$lte": [
+              "$valeur",
+              4.0
+            ]
+          },
+          {
+            "$gte": [
+              "$maj",
+              {
+                "$dateSubtract": {
+                  "startDate": "$date_releve",
+                  "unit": "day",
+                  "amount": 30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "stations",
+      "localField": "station_id",
+      "foreignField": "_id",
+      "as": "station"
+    }
+  },
+  {
+    "$unwind": "$station"
+  },
+  {
+    "$group": {
+      "_id": {
+        "carburant": "$carburant"
+      },
+      "jour": {
+        "$first": "$date_releve"
+      },
+      "nb_stations": {
+        "$sum": 1
+      },
+      "valeurs": {
+        "$push": "$valeur"
+      },
+      "prix_moyen": {
+        "$avg": "$valeur"
+      },
+      "prix_min": {
+        "$min": "$valeur"
+      },
+      "prix_max": {
+        "$max": "$valeur"
+      },
+      "nb_stations_ayant_change": {
+        "$sum": {
+          "$cond": [
+            "$change_ce_jour",
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$set": {
+      "valeurs": {
+        "$sortArray": {
+          "input": "$valeurs",
+          "sortBy": 1
+        }
+      }
+    }
+  },
+  {
+    "$set": {
+      "q1": {
+        "$let": {
+          "vars": {
+            "a": "$valeurs",
+            "pos": {
+              "$multiply": [
+                0.25,
+                {
+                  "$subtract": [
+                    {
+                      "$size": "$valeurs"
+                    },
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          "in": {
+            "$let": {
+              "vars": {
+                "bas": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$floor": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "haut": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$ceil": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "poids": {
+                  "$subtract": [
+                    "$$pos",
+                    {
+                      "$floor": "$$pos"
+                    }
+                  ]
+                }
+              },
+              "in": {
+                "$add": [
+                  "$$bas",
+                  {
+                    "$multiply": [
+                      {
+                        "$subtract": [
+                          "$$haut",
+                          "$$bas"
+                        ]
+                      },
+                      "$$poids"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "prix_median": {
+        "$let": {
+          "vars": {
+            "a": "$valeurs",
+            "pos": {
+              "$multiply": [
+                0.5,
+                {
+                  "$subtract": [
+                    {
+                      "$size": "$valeurs"
+                    },
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          "in": {
+            "$let": {
+              "vars": {
+                "bas": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$floor": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "haut": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$ceil": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "poids": {
+                  "$subtract": [
+                    "$$pos",
+                    {
+                      "$floor": "$$pos"
+                    }
+                  ]
+                }
+              },
+              "in": {
+                "$add": [
+                  "$$bas",
+                  {
+                    "$multiply": [
+                      {
+                        "$subtract": [
+                          "$$haut",
+                          "$$bas"
+                        ]
+                      },
+                      "$$poids"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "q3": {
+        "$let": {
+          "vars": {
+            "a": "$valeurs",
+            "pos": {
+              "$multiply": [
+                0.75,
+                {
+                  "$subtract": [
+                    {
+                      "$size": "$valeurs"
+                    },
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          "in": {
+            "$let": {
+              "vars": {
+                "bas": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$floor": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "haut": {
+                  "$arrayElemAt": [
+                    "$$a",
+                    {
+                      "$toInt": {
+                        "$ceil": "$$pos"
+                      }
+                    }
+                  ]
+                },
+                "poids": {
+                  "$subtract": [
+                    "$$pos",
+                    {
+                      "$floor": "$$pos"
+                    }
+                  ]
+                }
+              },
+              "in": {
+                "$add": [
+                  "$$bas",
+                  {
+                    "$multiply": [
+                      {
+                        "$subtract": [
+                          "$$haut",
+                          "$$bas"
+                        ]
+                      },
+                      "$$poids"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "$unset": "valeurs"
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "carburant": "$_id.carburant",
+      "jour": 1,
+      "nb_stations": 1,
+      "prix_median": {
+        "$round": [
+          "$prix_median",
+          4
+        ]
+      },
+      "q1": {
+        "$round": [
+          "$q1",
+          4
+        ]
+      },
+      "q3": {
+        "$round": [
+          "$q3",
+          4
+        ]
+      },
+      "iqr": {
+        "$round": [
+          {
+            "$subtract": [
+              "$q3",
+              "$q1"
+            ]
+          },
+          4
+        ]
+      },
+      "prix_moyen": {
+        "$round": [
+          "$prix_moyen",
+          4
+        ]
+      },
+      "prix_min": 1,
+      "prix_max": 1,
+      "nb_stations_ayant_change": 1,
+      "source": {
+        "$literal": "collecte"
+      },
+      "calcule_le": "$$NOW"
+    }
+  },
+  {
+    "$merge": {
+      "into": "prix_national_jour",
+      "on": [
+        "carburant",
+        "jour"
+      ],
+      "whenMatched": [
+        {
+          "$replaceWith": {
+            "$mergeObjects": [
+              "$$new",
+              {
+                "_id": "$_id"
+              }
+            ]
+          }
+        }
+      ],
+      "whenNotMatched": "insert"
+    }
+  }
+]

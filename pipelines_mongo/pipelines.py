@@ -1,5 +1,6 @@
 BORNES = (0.5, 4.0)
-JOURS_PERIME = 30
+JOURS_PERIME = 30          # un prix non mis à jour depuis plus de 30 jours n'est plus compté
+JOURS_PENURIE = 30         # une rupture « temporaire » de plus de 30 jours est un abandon probable
 PLEIN_LITRES = 50
 
 
@@ -10,38 +11,70 @@ DERNIER_RELEVE = [
     {"$match": {"$expr": {"$eq": ["$date_releve", "$dernier_jour"]}}},
 ]
 
+
+def selection_jour(jour=None):
+    """Les relevés d'un jour donné (datetime à minuit UTC), ou du dernier jour collecté."""
+    return DERNIER_RELEVE if jour is None else [{"$match": {"date_releve": jour}}]
+
+
+def percentile_exact(tableau, p):
+    """Percentile exact d'un tableau déjà trié, avec la même interpolation que PySpark :
+    position = p × (n − 1), puis moyenne pondérée des deux valeurs qui l'entourent.
+    ($median et $percentile de MongoDB ne proposent qu'un calcul approché.)"""
+    return {"$let": {
+        "vars": {"a": tableau, "pos": {"$multiply": [p, {"$subtract": [{"$size": tableau}, 1]}]}},
+        "in": {"$let": {
+            "vars": {"bas": {"$arrayElemAt": ["$$a", {"$toInt": {"$floor": "$$pos"}}]},
+                     "haut": {"$arrayElemAt": ["$$a", {"$toInt": {"$ceil": "$$pos"}}]},
+                     "poids": {"$subtract": ["$$pos", {"$floor": "$$pos"}]}},
+            "in": {"$add": ["$$bas", {"$multiply": [{"$subtract": ["$$haut", "$$bas"]}, "$$poids"]}]}}}}}
+
+
 # Un document par station -> une ligne par prix ; on garde les prix valides et non périmés,
 # puis on rattache la station (département, région, route ou autoroute).
-PRIX_VALIDES_DU_JOUR = DERNIER_RELEVE + [
-    {"$project": {"station_id": 1, "date_releve": 1, "prix": {"$objectToArray": {"$ifNull": ["$prix", {}]}}}},
-    {"$unwind": "$prix"},
-    {"$project": {"station_id": 1, "date_releve": 1, "carburant": "$prix.k",
-                  "valeur": "$prix.v.valeur", "maj": "$prix.v.maj"}},
-    {"$match": {"$expr": {"$and": [
-        {"$gte": ["$valeur", BORNES[0]]},
-        {"$lte": ["$valeur", BORNES[1]]},
-        {"$gte": ["$maj", {"$dateSubtract": {"startDate": "$date_releve", "unit": "day",
-                                             "amount": JOURS_PERIME}}]}]}}},
-    {"$lookup": {"from": "stations", "localField": "station_id", "foreignField": "_id", "as": "station"}},
-    {"$unwind": "$station"},
+def prix_valides(jour=None):
+    return selection_jour(jour) + [
+        {"$project": {"station_id": 1, "date_releve": 1, "prix": {"$objectToArray": {"$ifNull": ["$prix", {}]}}}},
+        {"$unwind": "$prix"},
+        {"$project": {"station_id": 1, "date_releve": 1, "carburant": "$prix.k",
+                      "valeur": "$prix.v.valeur", "maj": "$prix.v.maj",
+                      # le prix a-t-il été publié ce jour-là (jour compté à l'heure de Paris) ?
+                      "change_ce_jour": {"$eq": [
+                          {"$dateToString": {"date": "$prix.v.maj", "format": "%Y-%m-%d", "timezone": "Europe/Paris"}},
+                          {"$dateToString": {"date": "$date_releve", "format": "%Y-%m-%d"}}]}}},
+        {"$match": {"$expr": {"$and": [
+            {"$gte": ["$valeur", BORNES[0]]},
+            {"$lte": ["$valeur", BORNES[1]]},
+            {"$gte": ["$maj", {"$dateSubtract": {"startDate": "$date_releve", "unit": "day",
+                                                 "amount": JOURS_PERIME}}]}]}}},
+        {"$lookup": {"from": "stations", "localField": "station_id", "foreignField": "_id", "as": "station"}},
+        {"$unwind": "$station"},
+    ]
+
+
+# Après un $group qui a rassemblé les prix dans « valeurs » : tri, puis quartiles exacts
+QUARTILES_EXACTS = [
+    {"$set": {"valeurs": {"$sortArray": {"input": "$valeurs", "sortBy": 1}}}},
+    {"$set": {"q1": percentile_exact("$valeurs", 0.25),
+              "prix_median": percentile_exact("$valeurs", 0.5),
+              "q3": percentile_exact("$valeurs", 0.75)}},
+    {"$unset": "valeurs"},
 ]
 
+
 # 1. prix du jour par département
-PRIX_DEPARTEMENT_JOUR = PRIX_VALIDES_DU_JOUR + [
+PRIX_DEPARTEMENT_JOUR = prix_valides() + [
     {"$group": {
         "_id": {"code_departement": "$station.code_departement", "carburant": "$carburant"},
         "departement": {"$first": "$station.departement"},
         "region": {"$first": "$station.region"},
         "date_releve": {"$first": "$date_releve"},
         "nb_stations": {"$sum": 1},
-        "prix_median": {"$median": {"input": "$valeur", "method": "approximate"}},
-        "quartiles": {"$percentile": {"input": "$valeur", "p": [0.25, 0.75], "method": "approximate"}},
+        "valeurs": {"$push": "$valeur"},
         "prix_min": {"$min": "$valeur"},
         "prix_max": {"$max": "$valeur"}}},
     {"$match": {"nb_stations": {"$gte": 5}}},          # trop peu de stations : médiane peu fiable
-    {"$addFields": {
-        "q1": {"$arrayElemAt": ["$quartiles", 0]},
-        "q3": {"$arrayElemAt": ["$quartiles", 1]}}},
+    *QUARTILES_EXACTS,
     {"$addFields": {
         "iqr": {"$round": [{"$subtract": ["$q3", "$q1"]}, 3]},
         "ecart_plein_eur": {"$round": [{"$multiply": [{"$subtract": ["$q3", "$q1"]}, PLEIN_LITRES]}, 2]}}},
@@ -56,16 +89,17 @@ PRIX_DEPARTEMENT_JOUR = PRIX_VALIDES_DU_JOUR + [
 ]
 
 # 2. surcoût autoroute du jour
-SURCOUT_AUTOROUTE = PRIX_VALIDES_DU_JOUR + [
+SURCOUT_AUTOROUTE = prix_valides() + [
     {"$match": {"station.type_route": {"$in": ["R", "A"]}}},
     {"$group": {"_id": {"carburant": "$carburant", "type_route": "$station.type_route"},
                 "date_releve": {"$first": "$date_releve"},
                 "nb": {"$sum": 1},
-                "mediane": {"$median": {"input": "$valeur", "method": "approximate"}}}},
+                "valeurs": {"$push": "$valeur"}}},
+    *QUARTILES_EXACTS,
     {"$group": {"_id": "$_id.carburant",                 # une ligne par carburant : route et autoroute côte à côte
                 "date_releve": {"$first": "$date_releve"},
-                "mediane_route": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "R"]}, "$mediane", None]}},
-                "mediane_autoroute": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "A"]}, "$mediane", None]}},
+                "mediane_route": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "R"]}, "$prix_median", None]}},
+                "mediane_autoroute": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "A"]}, "$prix_median", None]}},
                 "nb_route": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "R"]}, "$nb", None]}},
                 "nb_autoroute": {"$max": {"$cond": [{"$eq": ["$_id.type_route", "A"]}, "$nb", None]}}}},
     {"$match": {"mediane_route": {"$ne": None}, "mediane_autoroute": {"$ne": None}}},
@@ -81,10 +115,11 @@ SURCOUT_AUTOROUTE = PRIX_VALIDES_DU_JOUR + [
 ]
 
 # 3. ruptures du jour
-# Un seul passage sur les relevés : chaque prix vendu et chaque rupture deviennent un « élément ».
-# On distingue ainsi les ruptures temporaires (une panne) des définitives (le carburant n'est plus vendu),
-# et le taux de rupture suit la même formule que analyses.sql (requête 4-b) :
-#   ruptures temporaires / (ruptures temporaires + prix publiés).
+# Chaque prix vendu et chaque rupture deviennent un « élément ». Une rupture déclarée temporaire
+# depuis plus de 30 jours n'est plus une pénurie : la station a très probablement arrêté ce
+# carburant sans le déclarer (même logique que les prix périmés). Le taux de rupture ne compte que
+# les pénuries en cours, avec la formule de analyses.sql (requête 4-b) :
+#   pénuries en cours / (pénuries en cours + prix publiés).
 RUPTURES = DERNIER_RELEVE + [
     {"$project": {"date_releve": 1, "elements": {"$concatArrays": [
         {"$map": {"input": {"$objectToArray": {"$ifNull": ["$prix", {}]}},
@@ -95,36 +130,47 @@ RUPTURES = DERNIER_RELEVE + [
     {"$addFields": {"duree_jours": {"$cond": [
         {"$and": [{"$eq": ["$elements.genre", "temporaire"]}, {"$ne": ["$elements.debut", None]}]},
         {"$dateDiff": {"startDate": "$elements.debut", "endDate": "$date_releve", "unit": "day"}}, None]}}},
-    {"$addFields": {"temporaire": {"$eq": ["$elements.genre", "temporaire"]}}},
+    {"$addFields": {"statut": {"$switch": {"branches": [
+        {"case": {"$eq": ["$elements.genre", "prix"]}, "then": "prix"},
+        {"case": {"$eq": ["$elements.genre", "definitive"]}, "then": "definitive"},
+        {"case": {"$gt": ["$duree_jours", JOURS_PENURIE]}, "then": "abandon"}],
+        "default": "penurie"}}}},                          # temporaire de 30 jours ou moins (ou date inconnue)
     {"$group": {
         "_id": "$elements.carburant",
         "date_releve": {"$first": "$date_releve"},
-        "nb_prix_publies": {"$sum": {"$cond": [{"$eq": ["$elements.genre", "prix"]}, 1, 0]}},
-        "nb_ruptures_temporaires": {"$sum": {"$cond": ["$temporaire", 1, 0]}},
-        "nb_ruptures_definitives": {"$sum": {"$cond": [{"$eq": ["$elements.genre", "definitive"]}, 1, 0]}},
-        "temp_0_7_jours": {"$sum": {"$cond": [{"$and": ["$temporaire", {"$ne": ["$duree_jours", None]},
-                                                        {"$lte": ["$duree_jours", 7]}]}, 1, 0]}},
-        "temp_8_30_jours": {"$sum": {"$cond": [{"$and": ["$temporaire", {"$gt": ["$duree_jours", 7]},
-                                                         {"$lte": ["$duree_jours", 30]}]}, 1, 0]}},
-        "temp_1_12_mois": {"$sum": {"$cond": [{"$and": ["$temporaire", {"$gt": ["$duree_jours", 30]},
-                                                        {"$lte": ["$duree_jours", 365]}]}, 1, 0]}},
-        "temp_plus_d_un_an": {"$sum": {"$cond": [{"$and": ["$temporaire", {"$gt": ["$duree_jours", 365]}]}, 1, 0]}},
-        "temp_date_inconnue": {"$sum": {"$cond": [{"$and": ["$temporaire", {"$eq": ["$duree_jours", None]}]}, 1, 0]}},
-        "duree_mediane_jours": {"$median": {"input": "$duree_jours", "method": "approximate"}}}},
+        "nb_prix_publies": {"$sum": {"$cond": [{"$eq": ["$statut", "prix"]}, 1, 0]}},
+        "nb_penuries_en_cours": {"$sum": {"$cond": [{"$eq": ["$statut", "penurie"]}, 1, 0]}},
+        "nb_abandons_probables": {"$sum": {"$cond": [{"$eq": ["$statut", "abandon"]}, 1, 0]}},
+        "nb_ruptures_definitives": {"$sum": {"$cond": [{"$eq": ["$statut", "definitive"]}, 1, 0]}},
+        "penurie_0_7_jours": {"$sum": {"$cond": [{"$and": [{"$eq": ["$statut", "penurie"]},
+                                                           {"$ne": ["$duree_jours", None]},
+                                                           {"$lte": ["$duree_jours", 7]}]}, 1, 0]}},
+        "penurie_8_30_jours": {"$sum": {"$cond": [{"$and": [{"$eq": ["$statut", "penurie"]},
+                                                            {"$gt": ["$duree_jours", 7]}]}, 1, 0]}},
+        "penurie_date_inconnue": {"$sum": {"$cond": [{"$and": [{"$eq": ["$statut", "penurie"]},
+                                                               {"$eq": ["$duree_jours", None]}]}, 1, 0]}},
+        "abandon_1_12_mois": {"$sum": {"$cond": [{"$and": [{"$eq": ["$statut", "abandon"]},
+                                                           {"$lte": ["$duree_jours", 365]}]}, 1, 0]}},
+        "abandon_plus_d_un_an": {"$sum": {"$cond": [{"$and": [{"$eq": ["$statut", "abandon"]},
+                                                              {"$gt": ["$duree_jours", 365]}]}, 1, 0]}},
+        "duree_mediane_penurie_jours": {"$median": {
+            "input": {"$cond": [{"$eq": ["$statut", "penurie"]}, "$duree_jours", None]},
+            "method": "approximate"}}}},
     {"$addFields": {"taux_rupture_pct": {"$cond": [
-        {"$gt": [{"$add": ["$nb_ruptures_temporaires", "$nb_prix_publies"]}, 0]},
-        {"$round": [{"$multiply": [{"$divide": ["$nb_ruptures_temporaires",
-                                                {"$add": ["$nb_ruptures_temporaires", "$nb_prix_publies"]}]}, 100]}, 2]},
+        {"$gt": [{"$add": ["$nb_penuries_en_cours", "$nb_prix_publies"]}, 0]},
+        {"$round": [{"$multiply": [{"$divide": ["$nb_penuries_en_cours",
+                                                {"$add": ["$nb_penuries_en_cours", "$nb_prix_publies"]}]}, 100]}, 2]},
         None]}}},
-    {"$project": {"_id": 0, "carburant": "$_id", "date_releve": 1, "nb_prix_publies": 1,
-                  "nb_ruptures_temporaires": 1, "nb_ruptures_definitives": 1, "taux_rupture_pct": 1,
-                  "temp_0_7_jours": 1, "temp_8_30_jours": 1, "temp_1_12_mois": 1, "temp_plus_d_un_an": 1,
-                  "temp_date_inconnue": 1, "duree_mediane_jours": 1}},
+    {"$project": {"_id": 0, "carburant": "$_id", "date_releve": 1, "taux_rupture_pct": 1,
+                  "nb_prix_publies": 1, "nb_penuries_en_cours": 1, "penurie_0_7_jours": 1,
+                  "penurie_8_30_jours": 1, "penurie_date_inconnue": 1, "duree_mediane_penurie_jours": 1,
+                  "nb_abandons_probables": 1, "abandon_1_12_mois": 1, "abandon_plus_d_un_an": 1,
+                  "nb_ruptures_definitives": 1}},
     {"$sort": {"taux_rupture_pct": -1}},
 ]
 
 # 4. qui monte, qui baisse (7 jours)
-# Source : la couche Gold de l'historique (prix_departement_jour, écrite par PySpark).
+# Source : la couche Gold (prix_departement_jour), historique + collectes quotidiennes.
 # On part de la petite collection nationale pour trouver le dernier jour, puis on ne va chercher
 # dans la grande collection départementale que les 8 jours utiles ($lookup avec un sous-pipeline).
 EVOLUTION_7_JOURS = [
@@ -159,10 +205,74 @@ EVOLUTION_7_JOURS = [
     {"$sort": {"carburant": 1, "rang_hausse": 1}},
 ]
 
-# nom -> (collection lue, pipeline, collection écrite avec --sauver)
-PIPELINES = {
-    "01_prix_departement_jour": ("releves_quotidiens", PRIX_DEPARTEMENT_JOUR, "ind_prix_departement_jour"),
-    "02_surcout_autoroute": ("releves_quotidiens", SURCOUT_AUTOROUTE, "ind_surcout_autoroute"),
-    "03_ruptures": ("releves_quotidiens", RUPTURES, "ind_ruptures"),
-    "04_evolution_7_jours": ("prix_national_jour", EVOLUTION_7_JOURS, "ind_evolution_7_jours"),
+
+def merge(collection, cles):
+    """Étape $merge : ajoute les lignes nouvelles, remplace celles qui existent déjà (mêmes clés).
+    Relancer ne crée donc aucun doublon. L'_id d'une ligne déjà présente est conservé.
+    La collection doit avoir un index unique sur ces clés."""
+    return {"$merge": {"into": collection, "on": cles,
+                       "whenMatched": [{"$replaceWith": {"$mergeObjects": ["$$new", {"_id": "$_id"}]}}],
+                       "whenNotMatched": "insert"}}
+
+
+# 5. Gold du jour : les mêmes agrégats que PySpark (notebook 02, fonction agreger), calculés à
+# partir de la collecte et ajoutés aux collections Gold avec $merge (chargement incrémental).
+# Mêmes noms de champs, même arrondi à 4 décimales, mêmes quartiles exacts.
+GOLD = {  # niveau -> (collection Gold, clés d'une ligne)
+    "departement": ("prix_departement_jour", ["code_departement", "carburant", "jour"]),
+    "national": ("prix_national_jour", ["carburant", "jour"]),
+    "route": ("prix_route_jour", ["type_route", "carburant", "jour"]),
 }
+
+
+def gold_du_jour(niveau, jour=None, ecrire=True, avec_approx=False):
+    collection, cles = GOLD[niveau]
+    groupe = {"carburant": "$carburant"}
+    filtre = []
+    if niveau == "departement":
+        groupe["code_departement"] = "$station.code_departement"
+        filtre = [{"$match": {"station.code_departement": {"$ne": None}}}]
+    elif niveau == "route":
+        groupe["type_route"] = "$station.type_route"
+        filtre = [{"$match": {"station.type_route": {"$in": ["R", "A"]}}}]
+    accumulateurs = {
+        "jour": {"$first": "$date_releve"},
+        "nb_stations": {"$sum": 1},
+        "valeurs": {"$push": "$valeur"},
+        "prix_moyen": {"$avg": "$valeur"},
+        "prix_min": {"$min": "$valeur"},
+        "prix_max": {"$max": "$valeur"},
+        "nb_stations_ayant_change": {"$sum": {"$cond": ["$change_ce_jour", 1, 0]}}}
+    if avec_approx:                                    # pour le contrôle : la médiane approchée de MongoDB
+        accumulateurs["prix_median_approx"] = {"$median": {"input": "$valeur", "method": "approximate"}}
+    etapes = prix_valides(jour) + filtre + [
+        {"$group": {"_id": groupe, **accumulateurs}},
+        *QUARTILES_EXACTS,
+        {"$project": {"_id": 0, **{k: f"$_id.{k}" for k in groupe}, "jour": 1, "nb_stations": 1,
+                      "prix_median": {"$round": ["$prix_median", 4]},
+                      "q1": {"$round": ["$q1", 4]}, "q3": {"$round": ["$q3", 4]},
+                      "iqr": {"$round": [{"$subtract": ["$q3", "$q1"]}, 4]},
+                      "prix_moyen": {"$round": ["$prix_moyen", 4]},
+                      "prix_min": 1, "prix_max": 1, "nb_stations_ayant_change": 1,
+                      **({"prix_median_approx": {"$round": ["$prix_median_approx", 4]}} if avec_approx else {}),
+                      "source": {"$literal": "collecte"}, "calcule_le": "$$NOW"}},
+    ]
+    if ecrire:
+        etapes.append(merge(collection, cles))
+    return etapes
+
+
+# nom -> (collection lue, pipeline, collection écrite avec --sauver, clés de l'historique)
+# Clés None : la collection est remplacée chaque jour ($out), on garde la photo du jour.
+# Clés données : la ligne du jour est ajoutée ($merge), on garde l'historique jour après jour.
+PIPELINES = {
+    "01_prix_departement_jour": ("releves_quotidiens", PRIX_DEPARTEMENT_JOUR, "ind_prix_departement_jour", None),
+    "02_surcout_autoroute": ("releves_quotidiens", SURCOUT_AUTOROUTE, "ind_surcout_autoroute",
+                             ["carburant", "date_releve"]),
+    "03_ruptures": ("releves_quotidiens", RUPTURES, "ind_ruptures", ["carburant", "date_releve"]),
+    "04_evolution_7_jours": ("prix_national_jour", EVOLUTION_7_JOURS, "ind_evolution_7_jours", None),
+}
+
+# Les pipelines du Gold du jour, sous leur forme « dernier jour collecté », pour Compass
+PIPELINES_GOLD = {f"05_gold_{niveau}": ("releves_quotidiens", gold_du_jour(niveau), GOLD[niveau][0])
+                  for niveau in GOLD}

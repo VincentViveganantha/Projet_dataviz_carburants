@@ -2,8 +2,13 @@
 
     python pipelines_mongo/executer_pipelines.py                     # les 4 pipelines, résultats affichés + CSV
     python pipelines_mongo/executer_pipelines.py 02_surcout_autoroute  # un seul pipeline
-    python pipelines_mongo/executer_pipelines.py --sauver            # + écrit les collections ind_* ($out)
+    python pipelines_mongo/executer_pipelines.py --sauver            # + écrit les collections ind_*
     python pipelines_mongo/executer_pipelines.py --exporter-json     # écrit compass/*.json, sans base
+
+Avec --sauver :
+- ind_prix_departement_jour et ind_evolution_7_jours sont remplacées ($out) : la photo du jour ;
+- ind_surcout_autoroute et ind_ruptures reçoivent la ligne du jour ($merge) : on garde l'historique.
+GitHub Actions lance --sauver chaque jour, après la collecte et le Gold du jour.
 """
 
 import argparse
@@ -17,7 +22,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pipelines import PIPELINES  # noqa: E402
+from pipelines import PIPELINES, PIPELINES_GOLD, merge  # noqa: E402
 
 DOSSIER_CSV = RACINE / "data" / "resultats"
 DOSSIER_COMPASS = Path(__file__).resolve().parent / "compass"
@@ -70,17 +75,20 @@ def ecrire_csv(nom, resultats):
 
 def exporter_json():
     DOSSIER_COMPASS.mkdir(exist_ok=True)
-    for nom, (collection, pipeline, _) in PIPELINES.items():
+    tous = {nom: (collection, pipeline) for nom, (collection, pipeline, *_) in PIPELINES.items()}
+    tous.update({nom: (collection, pipeline) for nom, (collection, pipeline, _) in PIPELINES_GOLD.items()})
+    for nom, (collection, pipeline) in tous.items():
         chemin = DOSSIER_COMPASS / f"{nom}.json"
         chemin.write_text(json.dumps(pipeline, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{chemin.name:<32} à coller dans Compass, collection « {collection} »")
+    print("Les pipelines 05_gold_* se terminent par $merge : dans Compass, « Run » écrit dans le Gold.")
 
 
 def main():
     p = argparse.ArgumentParser(description="Pipelines MongoDB de l'étape 2b")
     p.add_argument("noms", nargs="*", choices=[[], *PIPELINES], default=[],
                    help="pipelines à lancer (par défaut : tous)")
-    p.add_argument("--sauver", action="store_true", help="écrit le résultat dans les collections ind_* ($out)")
+    p.add_argument("--sauver", action="store_true", help="écrit le résultat dans les collections ind_*")
     p.add_argument("--exporter-json", action="store_true", help="écrit compass/*.json et s'arrête")
     args = p.parse_args()
 
@@ -90,12 +98,26 @@ def main():
 
     from carburants.db import connexion
     db = connexion()
+    from pymongo import ASCENDING
+
+    # Migration : les lignes de ind_ruptures écrites avant la règle des 30 jours n'ont pas le même schéma
+    if args.sauver:
+        db.ind_ruptures.delete_many({"nb_penuries_en_cours": {"$exists": False}})
+
     for nom in args.noms or PIPELINES:
-        collection, pipeline, cible = PIPELINES[nom]
-        if args.sauver:
+        collection, pipeline, cible, cles = PIPELINES[nom]
+        if args.sauver and cles is None:            # photo du jour : la collection est remplacée
             list(db[collection].aggregate(pipeline + [{"$out": cible}], allowDiskUse=True))
             resultats = list(db[cible].find({}, {"_id": 0}))
             print(f"\n{nom} -> collection {cible} remplacée")
+        elif args.sauver:                           # historique : la ligne du jour est ajoutée
+            db[cible].create_index([(c, ASCENDING) for c in cles], unique=True)
+            list(db[collection].aggregate(pipeline + [merge(cible, cles)], allowDiskUse=True))
+            plus_recent = db[cible].find_one(sort=[("date_releve", -1)])
+            resultats = [] if plus_recent is None else list(
+                db[cible].find({"date_releve": plus_recent["date_releve"]}, {"_id": 0}).sort("carburant", ASCENDING))
+            print(f"\n{nom} -> lignes du jour ajoutées à {cible} "
+                  f"({db[cible].count_documents({})} lignes d'historique)")
         else:
             resultats = list(db[collection].aggregate(pipeline, allowDiskUse=True))
         afficher(nom, resultats)
