@@ -1,10 +1,10 @@
-# Collecte automatique chaque jour → MongoDB Atlas
+# Collecte automatique chaque jour → MongoDB Atlas, puis Gold du jour, indicateurs et carte
 # Secret à créer dans Settings > Secrets and variables > Actions : MONGO_URI
 name: Collecte quotidienne
 
 on:
   schedule:
-    - cron: "37 4 * * *"    # 04:37 UTC = 05:37 à Paris en hiver (GitHub peut retarder le lancement)
+    - cron: "37 4 * * *"    # 04:37 UTC = 05:37 à Paris en hiver (GitHub retarde souvent le lancement)
   workflow_dispatch: {}      # bouton « Run workflow » pour lancer à la main
 
 permissions:
@@ -14,6 +14,9 @@ jobs:
   collecte:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:                     # commun à toutes les étapes
+      MONGO_URI: ${{ secrets.MONGO_URI }}
+      MONGO_DB: carburants
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,18 +27,21 @@ jobs:
       - name: Installer les dépendances
         run: pip install -r requirements-collecte.txt
       - name: Lancer la collecte
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
-          MONGO_DB: carburants
+        id: collecte
         run: python scripts/collecte.py
+      - name: Ajouter le jour au Gold
+        run: python pipelines_mongo/gold_quotidien.py
+      - name: Calculer les indicateurs du jour
+        run: python pipelines_mongo/executer_pipelines.py --sauver
       - name: Construire la carte du jour
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
-          MONGO_DB: carburants
+        if: ${{ !cancelled() && steps.collecte.outcome == 'success' }}   # même si le Gold ou les indicateurs échouent
         run: python scripts/carte_collecte.py
-      - name: Publier la carte
+      - name: Publier la carte et les indicateurs
+        if: ${{ !cancelled() && steps.collecte.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: carte-du-jour
-          path: cartes/
+          name: carte-et-indicateurs-du-jour
+          path: |
+            cartes/
+            data/resultats/
           retention-days: 14
