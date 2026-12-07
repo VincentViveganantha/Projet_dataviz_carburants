@@ -1,38 +1,162 @@
 # Observatoire des prix des carburants en France
 
-Projet de formation Data Analyst : de l'open data jusqu'au tableau de bord, avec une base MySQL modélisée en **constellation** (schéma en étoile à plusieurs faits) et cinq tableaux de bord **Tableau Desktop**, dont un de **machine learning** (clustering k-means).
+Projet de formation Data Analyst : de l'open data jusqu'aux tableaux de bord, en deux volets.
 
-> Données : relevé instantané du **30/10/2026** (un seul relevé, pas d'historique).
+- **Volet 1 : un relevé, analysé en profondeur.** Le relevé instantané du 30/10/2026 (9 820 stations) est chargé dans MySQL, modélisé en **constellation** et restitué dans cinq tableaux de bord **Tableau Desktop**, dont un de **machine learning** (clustering k-means).
+- **Volet 2 : une chaîne de données qui tourne chaque jour.** Collecte automatique (GitHub Actions) vers **MongoDB Atlas**, historique 2025-2026 traité avec **PySpark**, couche Gold mise à jour chaque jour, comparaison avec l'**Europe** (Bulletin pétrolier, Brent, euro/dollar), graphe **Neo4j** des stations voisines et entrepôt **MySQL** pour **Power BI**.
 
 ---
 
 ## 1. Présentation du projet
 
-**Contexte (fictif, à visée pédagogique).** La direction *Achats & Mobilité* d'une entreprise disposant d'une flotte d'environ 400 véhicules veut comprendre les prix des carburants en France : où et quand faire le plein, combien coûte l'autoroute, quelles stations sont fiables.
+**Contexte (fictif, à visée pédagogique).** La direction *Achats & Mobilité* d'une entreprise disposant d'une flotte d'environ 400 véhicules veut comprendre les prix des carburants : où et quand faire le plein, combien coûte l'autoroute, quelles stations sont fiables, et comment la France se situe face à ses voisins.
 
 **Questions métier traitées**
 
-| # | Question | Tableau de bord |
+| # | Question | Où |
 |---|---|---|
-| 1 | Que contient le jeu de données et quelle est sa qualité ? | 1 · Vue d'ensemble |
-| 2 | Comment les prix se répartissent-ils entre départements, et où l'écart est-il le plus fort ? | 2 · Géographie et dispersion des prix |
-| 3 | Combien coûte l'autoroute, et quels leviers d'économie existent sur un plein ? | 3 · Leviers d'économie |
-| 4 | Quels carburants sont en rupture, et depuis combien de temps ? | 4 · Ruptures |
-| 5 | Peut-on regrouper les départements selon leur profil de prix ? | 5 · Clustering (machine learning) |
+| 1 | Que contient le jeu de données et quelle est sa qualité ? | Tableau, tableau de bord 1 |
+| 2 | Comment les prix se répartissent-ils entre départements, et où l'écart est-il le plus fort ? | Tableau 2 ; indicateur `01_prix_departement_jour` |
+| 3 | Combien coûte l'autoroute, et quels leviers d'économie existent sur un plein ? | Tableau 3 ; indicateur `02_surcout_autoroute` |
+| 4 | Quels carburants sont en rupture, et depuis combien de temps ? | Tableau 4 ; indicateur `03_ruptures` |
+| 5 | Peut-on regrouper les départements selon leur profil de prix ? | Tableau 5 (clustering) |
+| 6 | Quels départements ont le plus augmenté sur 7 jours ? | indicateur `04_evolution_7_jours` |
+| 7 | Le prix français dépend-il des taxes ou du pétrole et du raffinage ? Où un transporteur paie-t-il le moins ? | notebook 04 ; procédures MySQL |
+| 8 | Une station fixe-t-elle son prix en fonction de ses voisines ? | graphe Neo4j |
 
 **Public visé :** responsables achats / flotte, qui décident d'une politique d'approvisionnement.
 
 ---
 
-## 2. Source et description des données
+## 2. Architecture d'ensemble
 
-- **Jeu de données :** « Prix des carburants en France – flux instantané v2 (améliorée) »
-- **Producteur :** DGCCRF / ministère de l'Économie, publié sur [data.gouv.fr](https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree)
-- **Licence :** Licence Ouverte 2.0
-- **Fichier utilisé :** CSV, séparateur `;`, 47 colonnes, **9 820 stations**, relevé du 30/10/2026 (le fichier n'est pas versionné ici : voir [`data/README.md`](data/README.md)).
-- **Contenu :** une ligne par station ; adresse, coordonnées, services, horaires, un prix et une date de mise à jour par carburant (Gazole, SP95, E85, GPLc, E10, SP98), les ruptures (temporaires ou définitives), la présence d'un automate 24/24, le département et la région.
+```
+ data.economie.gouv.fr ──(chaque jour, GitHub Actions)──► MongoDB Atlas ──► pipelines d'agrégation ──► indicateurs + carte
+   flux instantané                                           │  ▲                                     (ind_*, cartes/)
+                                                              │  │ Gold historique
+ fichiers annuels 2025-2026 ──► Colab : PySpark (Silver/Gold) ─┘  │
+                                                                  │
+ Bulletin pétrolier UE, Brent, euro/dollar ──(chaque jour)────────┘
+                                                              │
+                                                              ├──► Neo4j (stations voisines)
+                                                              └──► MySQL carburants_dw ──► Power BI
 
-**Chiffres clés après transformation**
+ CSV du 30/10/2026 ──► MySQL carburants (staging + constellation) ──► ODBC ──► Tableau Desktop      (volet 1)
+```
+
+| Étape | Dossier | Outil | Rôle |
+|---|---|---|---|
+| 1. Collecte quotidienne | [`src/carburants/`](src/carburants/), [`scripts/collecte.py`](scripts/collecte.py) | Python, GitHub Actions | télécharge le flux instantané et l'écrit dans MongoDB |
+| 1b. Historique | [`notebooks/01_historique_colab.ipynb`](notebooks/01_historique_colab.ipynb) | Colab | charge chaque changement de prix de 2025-2026 (fichiers annuels officiels) |
+| 2. Traitement | [`notebooks/02_traitement_pyspark_colab.ipynb`](notebooks/02_traitement_pyspark_colab.ipynb) | PySpark | 10,4 millions de changements → un prix par station et par jour (Silver) → agrégats par jour (Gold) |
+| 3. Gold quotidien et indicateurs | [`pipelines_mongo/`](pipelines_mongo/) | pipelines d'agrégation MongoDB | ajoute chaque jour la collecte au Gold, calcule les indicateurs |
+| 4. Graphe | [`graphe_neo4j/`](graphe_neo4j/) | Neo4j, Cypher | concurrence entre stations voisines |
+| 5. Europe | [`scripts/collecte_europe.py`](scripts/collecte_europe.py), [`notebooks/04_europe_colab.ipynb`](notebooks/04_europe_colab.ipynb) | Python, pandas | prix décomposés par pays (taxes, hors taxes), Brent, consommation |
+| 6. Entrepôt | [`mysql_entrepot/`](mysql_entrepot/) | MySQL 8, procédures stockées | constellation de 6 faits et 5 dimensions, lue par Power BI |
+| Volet 1 | [`sql/`](sql/), [`visualisation/`](visualisation/) | MySQL, Navicat, Tableau | analyse du relevé du 30/10/2026 |
+
+---
+
+## 3. Sources de données
+
+| Source | Producteur | Contenu | Utilisée par |
+|---|---|---|---|
+| [Prix des carburants – flux instantané v2](https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree) | DGCCRF / ministère de l'Économie, Licence Ouverte 2.0 | une ligne par station : adresse, coordonnées, services, prix et date de mise à jour par carburant, ruptures | collecte quotidienne ; CSV du volet 1 |
+| Fichiers annuels (`donnees.roulez-eco.fr`) | même producteur | chaque changement de prix, horodaté | historique 2025-2026 |
+| Bulletin pétrolier hebdomadaire | Commission européenne | prix TTC, hors taxes, TVA et accises par pays et par semaine, depuis 2005 ; consommation | volet Europe |
+| Brent, euro/dollar | FRED, BCE (Yahoo Finance en secours) | cours quotidiens | volet Europe |
+| [`referentiels/pays_europe.csv`](referentiels/pays_europe.csv) | constitué pour le projet | taxe carbone, raffineries, voisins de la France | volet Europe |
+
+Six carburants sont suivis, avec la même clé partout (MongoDB, MySQL) : 1 Gazole, 2 SP95, 3 E85, 4 GPLc, 5 E10, 6 SP98.
+
+Aucune donnée brute n'est versionnée (voir [`data/README.md`](data/README.md)).
+
+---
+
+## 4. Installation (volet 2)
+
+| Logiciel | Rôle |
+|---|---|
+| Python 3.11 | collecte, pipelines, chargement MySQL |
+| Compte MongoDB Atlas (offre gratuite, 512 Mo) | base de la collecte |
+| MySQL Server 8.0.19 ou plus récent | entrepôt `carburants_dw` |
+| Google Colab | notebooks PySpark et Europe |
+| Neo4j Desktop | graphe (facultatif) |
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-mysql.txt     # inclut requirements-collecte.txt
+copy .env.example .env                    # puis renseigner MONGO_URI et les accès MySQL
+```
+
+> Aucun mot de passe n'est stocké dans ce dépôt. En local, les secrets sont lus dans `.env` (ignoré par git) ; sur GitHub, `MONGO_URI` est un *secret* du dépôt (*Settings > Secrets and variables > Actions*).
+
+---
+
+## 5. La chaîne quotidienne (volet 2)
+
+### 5.1 Collecte automatique
+
+Le workflow [`.github/workflows/collecte_quotidienne.yml`](.github/workflows/collecte_quotidienne.yml) se lance chaque matin (04:37 UTC) ou à la main (*Run workflow*). Il enchaîne :
+
+1. `scripts/collecte.py` : télécharge le flux complet (~28 Mo, ~9 800 stations) et écrit dans MongoDB
+   - `stations` : le référentiel, un document par station ;
+   - `releves_quotidiens` : un document par station et par jour (prix, ruptures) ;
+   - `journal_collectes` : volumes, contrôles et taille de la base à chaque exécution ;
+2. `pipelines_mongo/gold_quotidien.py` : ajoute le jour à la couche Gold ;
+3. `pipelines_mongo/executer_pipelines.py --sauver` : calcule les indicateurs du jour ;
+4. `scripts/carte_collecte.py` : construit la carte des stations, publiée avec les indicateurs comme *artifact* du workflow ;
+5. `scripts/collecte_europe.py` : Bulletin pétrolier UE, Brent et euro/dollar.
+
+Chaque écriture est un *upsert* ou un `$merge` : relancer une étape ne crée aucun doublon. L'exécution passe en rouge si aucun prix n'a pu être lu.
+
+```powershell
+python scripts/collecte.py --decouvrir   # regarder la donnée brute, sans rien écrire
+python scripts/collecte.py --test        # transformer sans MongoDB, résultat dans data/
+python scripts/collecte.py               # collecte réelle
+```
+
+**Heures de mise à jour.** L'API donne l'heure de Paris avec l'étiquette « +00:00 ». Vérifié le 04/12/2026 face au fichier annuel officiel : la collecte relit donc ces heures comme des heures de Paris avant de les convertir en UTC ([`instantane.py`](src/carburants/sources/instantane.py)). Les anciens relevés ont été corrigés par [`scripts/corriger_heures_api.py`](scripts/corriger_heures_api.py).
+
+### 5.2 Historique et couches Silver / Gold
+
+Les notebooks Colab chargent l'historique 2025-2026, puis PySpark le transforme : un prix par station, par carburant et par jour (Silver), puis des agrégats par département, au niveau national et par type de route (Gold : médiane, quartiles, moyenne, min, max, nombre de stations ayant changé leur prix). Le Gold est envoyé dans MongoDB (`prix_departement_jour`, `prix_national_jour`, `prix_route_jour`).
+
+Après le dernier jour de l'historique, `gold_quotidien.py` calcule **les mêmes agrégats, avec les mêmes règles** à partir de la collecte (lignes marquées `source: "collecte"`). `pipelines_mongo/controle_coherence.py` vérifie que MongoDB et PySpark donnent les mêmes chiffres.
+
+### 5.3 Indicateurs du jour
+
+Quatre pipelines d'agrégation, rejouables aussi dans MongoDB Compass : prix par département, surcoût autoroute, ruptures (pénuries en cours / abandons probables), évolution sur 7 jours. Détails : [`pipelines_mongo/README.md`](pipelines_mongo/README.md).
+
+**Règles communes à tout le projet** : un prix est valide entre 0,50 et 4 €/L ; un prix non mis à jour depuis plus de 30 jours est périmé ; une rupture « temporaire » de plus de 30 jours est un abandon probable ; les médianes et quartiles sont **exacts** (même interpolation que PySpark).
+
+### 5.4 Europe
+
+`scripts/collecte_europe.py` alimente `prix_europe_hebdo`, `consommation_europe`, `pays` et `marches_quotidiens`. Le notebook 04 décompose le prix (taxes, hors taxes, Brent, raffinage et marges), compare la France à ses voisins et calcule le plein d'un transporteur (TVA récupérée, remboursement d'accise).
+
+### 5.5 Graphe Neo4j
+
+Les stations sont reliées à leurs 5 voisines les plus proches (moins de 10 km) pour étudier la concurrence locale : voisine la moins chère, surcoût d'autoroute face à la voisine hors autoroute, stations isolées. Détails : [`graphe_neo4j/README.md`](graphe_neo4j/README.md).
+
+### 5.6 Entrepôt MySQL pour Power BI
+
+`mysql_entrepot/charger_mysql.py` charge la France (Gold) et l'Europe dans une constellation de **6 tables de faits** et **5 dimensions partagées** (date, carburant, département, type de route, pays), avec clés étrangères, contraintes `CHECK`, chargement incrémental et journal des chargements. Des procédures stockées répondent aux questions métier (`ps_comparer_france`, `ps_plein_transporteur`, `ps_departements_extremes`…) et des vues déjà jointes servent Power BI.
+
+```powershell
+python mysql_entrepot/charger_mysql.py --tout   # premier chargement
+python mysql_entrepot/charger_mysql.py          # ensuite : incrémental
+```
+
+Détails : [`mysql_entrepot/README.md`](mysql_entrepot/README.md).
+
+---
+
+## 6. Volet 1 : le relevé du 30/10/2026 dans Tableau
+
+### 6.1 Les données
+
+Fichier CSV du flux instantané, séparateur `;`, 47 colonnes, **9 820 stations** (voir [`data/README.md`](data/README.md)).
 
 | Indicateur | Valeur |
 |---|---|
@@ -43,159 +167,75 @@ Projet de formation Data Analyst : de l'open data jusqu'au tableau de bord, avec
 | Ruptures | 24 818 dont 4 694 temporaires |
 | Stations sans aucun prix | 565 |
 
----
+### 6.2 Architecture
 
-## 3. Architecture technique
-
-![Architecture](docs/images/architecture.png)
+![Architecture du volet 1](docs/images/architecture.png)
 
 | Étape | Outil | Rôle |
 |---|---|---|
-| ① Source | data.gouv.fr | CSV open data |
-| ② Import / ELT | Navicat Premium Lite 18 | chargement du CSV brut, puis transformation en SQL |
-| ③ Stockage | MySQL 8 | base `carburants` |
-| ④ Connexion | MySQL Connector/ODBC (DSN 64 bits) | pont entre MySQL et Tableau |
-| ⑤ Visualisation | Tableau Desktop (édition gratuite) | 5 tableaux de bord |
-| ⑥ Restitution | oral de 10 à 15 min | voir [`presentation/`](presentation/) |
+| Import / ELT | Navicat Premium Lite 18 | chargement du CSV brut, puis transformation en SQL |
+| Stockage | MySQL 8 | base `carburants` |
+| Connexion | MySQL Connector/ODBC (DSN 64 bits) | pont entre MySQL et Tableau |
+| Visualisation | Tableau Desktop (édition gratuite) | 5 tableaux de bord |
+| Restitution | oral de 10 à 15 min | voir [`presentation/`](presentation/) |
 
-**Choix ELT (Extract, Load, Transform) :** on charge d'abord le fichier tel quel dans MySQL (table de **staging** `stg_carburant`, 47 colonnes **toutes en TEXT** pour qu'aucune ligne ne soit rejetée), puis on transforme en SQL. Chaque règle est écrite, commentée et rejouable sans réimporter le fichier.
+**Choix ELT :** le fichier est d'abord chargé tel quel dans une table de **staging** (`stg_carburant`, 47 colonnes **toutes en TEXT** pour qu'aucune ligne ne soit rejetée), puis transformé en SQL. Chaque règle est écrite, commentée et rejouable sans réimporter le fichier.
 
-### Modèle de données : constellation
+### 6.3 Modèle de données : constellation
 
 ![Modèle](docs/images/modele_constellation.png)
 
-- **2 tables de faits** : `fait_prix` (grain : une station × un carburant) et `fait_rupture` (même grain). Elles partagent les dimensions : c'est ce qui fait une *constellation*.
+- **2 tables de faits** : `fait_prix` et `fait_rupture` (grain : une station × un carburant), qui partagent les dimensions.
 - **4 dimensions** : `dim_station` (géographie incluse), `dim_carburant`, `dim_date` (générée par CTE récursive, avec un membre « date inconnue » de clé 0), `dim_service`.
-- **1 table pont** : `pont_station_service` (une station propose plusieurs services).
-- **Clés de substitution** pour les stations et les services ; clé officielle pour les carburants (1 Gazole, 2 SP95, 3 E85, 4 GPLc, 5 E10, 6 SP98).
+- **1 table pont** : `pont_station_service`.
 
-### Qualité des données : marquer, ne jamais supprimer
+**Qualité : marquer, ne jamais supprimer.** `est_perime = 1` si le prix a plus de 30 jours ; `est_aberrant = 1` s'il sort de la plage Q1 − 3×IQR / Q3 + 3×IQR, calculée par carburant et par type de voie. Un **prix analysable** vérifie `est_perime = 0 AND est_aberrant = 0`.
 
-Deux indicateurs sont posés sur chaque prix, aucune ligne n'est effacée :
+### 6.4 Reproduire
 
-- `est_perime = 1` : prix mis à jour il y a plus de 30 jours ;
-- `est_aberrant = 1` : prix hors de la plage Q1 − 3×IQR / Q3 + 3×IQR, calculée **par carburant et par type de voie** (route / autoroute) avec des fonctions de fenêtrage.
-
-Un **prix analysable** vérifie `est_perime = 0 AND est_aberrant = 0`. Tous les tableaux de bord s'appuient dessus.
-
----
-
-## 4. Prérequis et installation
-
-| Logiciel | Version utilisée |
-|---|---|
-| MySQL Server | 8.x (nécessaire : `JSON_TABLE`, fonctions de fenêtrage, CTE récursives) |
-| Navicat Premium Lite | 18 |
-| MySQL Connector/ODBC | pilote Unicode, **64 bits** |
-| Tableau Desktop | édition gratuite (Free Edition) |
-
-1. Installer MySQL et vérifier que le service écoute sur `localhost:3306`.
-2. Installer Navicat et créer une connexion MySQL.
-3. Installer le pilote ODBC 64 bits, puis créer le DSN (voir §6).
-
-> Aucun mot de passe n'est stocké dans ce dépôt. Les identifiants se saisissent dans Navicat et dans la fenêtre de connexion de Tableau.
-
----
-
-## 5. Collecte, préparation et import
-
-1. **Collecte :** télécharger le CSV (voir [`data/README.md`](data/README.md)).
-2. **Création de la base et du staging :** exécuter [`sql/creation_base.sql`](sql/creation_base.sql).
-3. **Import du CSV brut :** soit l'*Import Wizard* de Navicat (séparateur `;`, qualificateur `"`, « Continue on error » décoché), soit [`sql/import.sql`](sql/import.sql) (`LOAD DATA`). **Contrôle : 9 820 lignes.**
-4. **Transformation** (dans l'ordre), via *Exécuter un fichier SQL* :
+1. Exécuter [`sql/creation_base.sql`](sql/creation_base.sql), puis importer le CSV ([`sql/import.sql`](sql/import.sql) ou l'*Import Wizard* de Navicat). **Contrôle : 9 820 lignes.**
+2. Exécuter dans l'ordre les scripts de [`sql/transformation/`](sql/transformation/) :
 
 | Script | Rôle |
 |---|---|
-| [`sql/transformation/01_creation_tables.sql`](sql/transformation/01_creation_tables.sql) | crée dimensions, pont et faits (clés étrangères) |
-| [`sql/transformation/02_chargement_dimensions.sql`](sql/transformation/02_chargement_dimensions.sql) | alimente les dimensions (dont `dim_date` par CTE récursive, services par `JSON_TABLE`) |
-| [`sql/transformation/03_chargement_faits.sql`](sql/transformation/03_chargement_faits.sql) | dépivote les 6 colonnes de prix en lignes, type les valeurs (`NULLIF`, `TRIM`, `CAST`, `STR_TO_DATE`), pose `est_perime` et `est_aberrant` |
-| [`sql/transformation/04_controles.sql`](sql/transformation/04_controles.sql) | 18 contrôles de cohérence (comptages, doublons, clés orphelines…) |
+| `01_creation_tables.sql` | crée dimensions, pont et faits (clés étrangères) |
+| `02_chargement_dimensions.sql` | alimente les dimensions (`dim_date` par CTE récursive, services par `JSON_TABLE`) |
+| `03_chargement_faits.sql` | dépivote les 6 colonnes de prix, type les valeurs, pose `est_perime` et `est_aberrant` |
+| `04_controles.sql` | 18 contrôles de cohérence (comptages, doublons, clés orphelines…) |
 
-Principales transformations : typage des textes, coordonnées divisées par 100 000, dates antérieures à 2000 remplacées par « inconnue », dédoublonnage des ruptures (290 doublons écartés), dépivotage des prix.
+3. Créer un DSN **système 64 bits** `carburants_dsn` (serveur `localhost`, port `3306`, base `carburants`), puis dans Tableau : *Autres bases de données (ODBC)*. Utiliser des **relations** (pas des jointures) entre les faits et les dimensions, et créer un **extrait** `.hyper` pour disposer de `MEDIAN` et `PERCENTILE`.
+4. [`sql/analyses.sql`](sql/analyses.sql) retrouve chaque chiffre affiché dans Tableau par une requête indépendante.
 
-5. **Vérification des tableaux de bord :** [`sql/analyses.sql`](sql/analyses.sql) retrouve chaque chiffre affiché dans Tableau par une requête indépendante.
+Champs calculés et clustering : [`visualisation/README.md`](visualisation/README.md).
 
----
+### 6.5 Les cinq tableaux de bord
 
-## 6. Connexion Tableau – MySQL
+| Tableau de bord | Ce qu'on y lit |
+|---|---|
+| 1 · Vue d'ensemble | 93,7 % des prix sont analysables. Le Gazole est le plus couvert (8 964 prix), le SP95 l'un des moins (2 708). Les prix périmés se concentrent sur des carburants peu vendus et en Corse. |
+| 2 · Géographie et dispersion (Gazole) | Dans un même département, l'écart entre stations peut dépasser 13 € sur un plein de 50 L (Paris : IQR 26,4 c€/L). 94 départements ont au moins 30 prix Gazole. |
+| 3 · Leviers d'économie | Sur le Gazole, l'autoroute coûte en médiane **+7,9 c€/L (+3,3 %)**. Le choix de la station pèse bien plus (≈ 13 € par plein entre quartiles à Paris) que l'automate 24/24 (≈ 0,17 €). Paramètre « Taille du plein ». |
+| 4 · Ruptures | 4 694 ruptures temporaires ; environ 22 % durent depuis plus d'un an, ce qui interroge sur leur caractère « temporaire ». |
+| 5 · Clustering (k-means) | Départements regroupés sur la médiane, l'IQR, la part de périmés et le nombre de stations (variables normalisées, k = 3, 4 et 6 comparés) : chers et dispersés / moyens / bon marché et homogènes. |
 
-1. Créer un DSN **système 64 bits** (Administrateur de sources de données ODBC 64 bits) nommé `carburants_dsn`, serveur `localhost`, port `3306`, base `carburants`.
-2. Dans Tableau : *Se connecter > Plus > **Autres bases de données (ODBC)** > DSN `carburants_dsn`*, puis saisir l'identifiant et le mot de passe MySQL.
-3. Modèle Tableau : **relations** (et non jointures) entre `fait_prix`, `fait_rupture` et les dimensions, ce qui évite de dupliquer les lignes quand on croise deux faits.
-4. Créer un **extrait** (`.hyper`) : indispensable pour utiliser `MEDIAN` et `PERCENTILE`, que la connexion ODBC ne gère pas en direct.
+Captures : [`captures/`](captures/).
 
-Détails et champs calculés : [`visualisation/README.md`](visualisation/README.md).
+### 6.6 Résultats clés du relevé
 
----
-
-## 7. Les cinq tableaux de bord
-
-Captures dans [`captures/`](captures/).
-
-### Tableau de bord 1 · Vue d'ensemble
-- **Objectif :** donner le périmètre et la fiabilité des données.
-- **Indicateurs :** stations, prix publiés / analysables / non analysables, couverture par carburant, prix médian par carburant, fraîcheur des prix.
-- **Filtres :** région.
-- **Lecture :** 93,7 % des prix sont analysables. Le Gazole est le carburant le plus couvert (8 964 prix), le SP95 l'un des moins (2 708). Une partie des prix périmés se concentre sur certains carburants peu vendus et en Corse.
-
-### Tableau de bord 2 · Géographie et dispersion des prix (Gazole)
-- **Objectif :** repérer les écarts de prix entre départements.
-- **Indicateurs :** médiane, écart interquartile (IQR), écart sur un plein de 50 L, part de prix périmés ; carte et boîtes à moustaches.
-- **Filtres :** seuil minimal de 30 prix Gazole par département (94 départements retenus).
-- **Lecture :** à l'intérieur d'un même département, l'écart entre stations peut dépasser 13 € sur un plein de 50 L (Paris : IQR 26,4 c€/L). Un palier très fréquent à **2,250 €/L** apparaît (voir §8).
-
-### Tableau de bord 3 · Leviers d'économie (plein de 50 L, paramétrable)
-- **Objectif :** comparer ce qui fait baisser la facture.
-- **Indicateurs :** surcoût autoroute par carburant, leviers chiffrés en € par plein, comparaison automate 24/24 / station avec personnel.
-- **Lecture :** sur le Gazole, l'autoroute coûte en médiane **+7,9 c€/L (+3,3 %)** par rapport à la route. Le choix de la station pèse bien plus (≈ 13 € par plein entre quartiles à Paris) que l'automate (≈ 0,17 €, soit moins de 20 centimes : effet négligeable).
-
-Les montants des cinq leviers (de 13,20 € à environ 0,17 € par plein de 50 L) sont recalculés par le paramètre « Taille du plein ».
-
-### Tableau de bord 4 · Ruptures
-- **Objectif :** identifier les carburants et les stations en difficulté d'approvisionnement.
-- **Indicateurs :** nombre de ruptures temporaires (4 694), taux de rupture par carburant, durée (tranches d'ancienneté).
-- **Lecture :** environ 22 % des ruptures temporaires durent plus d'un an, ce qui interroge sur leur caractère « temporaire ».
-
-### Tableau de bord 5 · Clustering des départements (machine learning)
-- **Objectif :** regrouper les départements de profil de prix similaire, sans connaître les groupes à l'avance (apprentissage **non supervisé**).
-- **Méthode :** k-means natif de Tableau (*Analytics > Cluster*), variables **normalisées** (médiane, IQR, part de périmés, nombre de stations), 94 départements retenus. Le choix du nombre de groupes `k` s'appuie sur la part de variance expliquée (k = 3, 4, 6 comparés). Les groupes sont **enregistrés** pour figer le résultat.
-- **Lecture :** les départements se répartissent en profils (chers et dispersés / moyens / bon marché et homogènes), visibles sur la carte et sur le nuage de points.
-
----
-
-## 8. Résultats et limites
-
-**Résultats clés**
-- 93,7 % des prix sont exploitables ; les 6,3 % restants sont marqués, jamais supprimés.
 - Prix médian du Gazole : **2,399 €/L** (route 2,399 ; autoroute 2,478).
 - Surcoût autoroute : Gazole +3,3 %, SP98 +4,5 %, E10 +6,4 %, GPLc +10,7 %, E85 +18,2 %.
-- Le choix de la station compte plus que l'autoroute ou l'automate.
-
-**Le palier à 2,250 €/L.** Une part importante des stations affiche exactement 2,250 € pour le Gazole. Les sources publiques indiquent un **plafond de prix** mis en place par TotalEnergies (1,99 €/L essence, 2,25 €/L gazole depuis le 22 juillet 2026, sur son réseau métropolitain). **Cette explication est plausible mais non démontrable avec ce jeu de données**, qui ne contient pas l'enseigne. Environ 10 % des stations affichent aussi 2,399 € (« prix en 9 »), au-dessus du plafond car seule une partie du réseau est plafonnée : c'est ce qui place la médiane à 2,399.
-
-**Limites**
-- **Un seul relevé** (30/10/2026) : pas d'évolution, pas de prévision. Le clustering est une photographie à une date.
-- Pas d'**enseigne** dans les données : impossible de comparer les marques.
-- **Prix périmés** concentrés sur certains carburants et territoires (Corse) : exclus des analyses, mais ils existent.
-- Seuil d'aberrance (3×IQR) : choix de méthode, discutable à la marge.
-
-**Pistes d'évolution**
-- Alimenter la base en continu via l'API (flux mis à jour toutes les 10 minutes) pour obtenir un **historique**, puis charger de façon **incrémentale** (dimensions à historisation, SCD de type 2).
-- Croiser avec l'enseigne pour tester l'hypothèse du plafond.
-- Avec un historique : prévision des prix (séries temporelles).
+- **Le palier à 2,250 €/L.** Une part importante des stations affiche exactement 2,250 € pour le Gazole. Les sources publiques indiquent un plafond de prix de TotalEnergies (2,25 €/L gazole depuis le 22 juillet 2026, sur son réseau métropolitain). **Plausible mais non démontrable avec ces données**, qui ne contiennent pas l'enseigne. Environ 10 % des stations affichent 2,399 €, ce qui place la médiane à ce niveau.
 
 ---
 
-## 9. Reproduire le projet
+## 7. Limites et pistes
 
-1. Cloner le dépôt : `git clone <url-du-depot>`
-2. Télécharger le CSV du 30/10/2026 (ou plus récent, voir [`data/README.md`](data/README.md)) et le placer dans `data/`.
-3. Exécuter `sql/creation_base.sql`, puis importer le CSV (`sql/import.sql` ou Import Wizard).
-4. Exécuter `sql/transformation/01` à `04` dans l'ordre ; contrôler que tout est « OK ».
-5. Créer le DSN ODBC `carburants_dsn`.
-6. Ouvrir le classeur Tableau (voir [`visualisation/`](visualisation/)), l'actualiser, ou le reconstruire d'après le guide.
-
-> Avec un CSV plus récent, les chiffres changent : les valeurs de ce README correspondent au relevé du 30/10/2026.
+- **Pas d'enseigne** dans les données : impossible de comparer les marques ou de vérifier l'hypothèse du plafond.
+- L'historique station par station commence en **2025** ; l'Europe remonte à 2005, mais par pays et par semaine seulement.
+- MongoDB Atlas gratuit est plafonné à **512 Mo** : la taille de la base est suivie à chaque collecte (`journal_collectes`).
+- Les remboursements d'accise des transporteurs ne sont renseignés que pour la France et les pays comparés.
+- Seuils de méthode (30 jours pour un prix périmé ou un abandon, 3×IQR pour l'aberrance) : choix discutables à la marge.
+- **Pistes :** prévision des prix (séries temporelles) maintenant que l'historique existe ; relation « qui mène, qui suit » et marchés locaux dans le graphe ; tableaux de bord Power BI sur les vues de l'entrepôt.
 
 ---
 
@@ -203,20 +243,22 @@ Les montants des cinq leviers (de 13,20 € à environ 0,17 € par plein de 50 
 
 ```
 .
-├── README.md
-├── .gitignore
-├── data/                 # README seul : le CSV n'est pas versionné
-├── scripts/python/       # audit préliminaire (annexe, facultatif)
-├── sql/
-│   ├── creation_base.sql
-│   ├── import.sql
-│   ├── analyses.sql
-│   └── transformation/   # 01 à 04
-├── visualisation/        # classeur Tableau + champs calculés
-├── captures/             # captures des 5 tableaux de bord
-├── presentation/         # support et script de l'oral
-├── docs/                 # schémas, audit préliminaire
-└── archive/              # premier modèle (3NF) et vues non retenues
+├── .github/workflows/     # collecte quotidienne (GitHub Actions)
+├── src/carburants/        # package Python : configuration, MongoDB, HTTP, sources (flux, Bulletin UE, marchés), carte
+├── scripts/               # points d'entrée : collecte, collecte_europe, carte, corrections ponctuelles
+│   └── python/            # audit préliminaire du CSV (volet 1, facultatif)
+├── notebooks/             # Colab : historique, PySpark (Silver/Gold), Europe
+├── pipelines_mongo/       # pipelines d'agrégation, Gold quotidien, contrôle MongoDB / PySpark, exports Compass
+├── graphe_neo4j/          # préparation des CSV et requêtes Cypher
+├── mysql_entrepot/        # entrepôt carburants_dw : schéma, procédures, vues, chargeur
+├── referentiels/          # pays européens (taxe carbone, raffinage)
+├── sql/                   # volet 1 : base carburants, transformation, analyses
+├── visualisation/         # volet 1 : classeur Tableau et champs calculés
+├── captures/              # captures des tableaux de bord
+├── presentation/          # support et script de l'oral
+├── docs/                  # schémas, audit préliminaire
+├── data/                  # README seul : aucune donnée versionnée
+└── archive/               # premier modèle (3NF) et vues non retenues
 ```
 
 ## Auteur
