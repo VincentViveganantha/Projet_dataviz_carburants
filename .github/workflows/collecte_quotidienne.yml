@@ -1,4 +1,4 @@
-# Collecte automatique chaque jour → MongoDB Atlas, puis Gold du jour, indicateurs et carte
+# Collecte automatique chaque jour → MongoDB Atlas, puis Gold du jour, indicateurs, carte et données européennes
 # Secret à créer dans Settings > Secrets and variables > Actions : MONGO_URI
 name: Collecte quotidienne
 
@@ -45,3 +45,6 @@ jobs:
             cartes/
             data/resultats/
           retention-days: 14
+      - name: Collecte européenne (Bulletin UE, Brent, euro/dollar)
+        if: ${{ !cancelled() }}
+        run: python scripts/collecte_europe.py
