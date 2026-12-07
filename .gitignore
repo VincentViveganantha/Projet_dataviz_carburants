@@ -9,6 +9,7 @@ data/*.parquet
 
 # Résultats régénérables (pipelines, cartes du jour)
 data/resultats/
+data/neo4j/
 cartes/
 
 
