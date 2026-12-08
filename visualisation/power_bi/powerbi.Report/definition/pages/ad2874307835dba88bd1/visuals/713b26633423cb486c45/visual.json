@@ -4,10 +4,10 @@
   "position": {
     "x": 0,
     "y": 76.291390728476827,
-    "z": 2,
+    "z": 2000,
     "height": 484.76821192052984,
     "width": 1920,
-    "tabOrder": 2
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "columnChart",
@@ -313,76 +313,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "920ec023c67356e1797f",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_pays"
-              }
-            },
-            "Property": "nom_pays"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "238ea40a17c51457b695",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix HT"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "c22640bfe08e35aedcdd",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Accises"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "0fe2823034535a421554",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "TVA"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "2eb7613ca2f74ec60f65",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix TTC"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "1687942dbf3eb7a2eb56",
         "field": {

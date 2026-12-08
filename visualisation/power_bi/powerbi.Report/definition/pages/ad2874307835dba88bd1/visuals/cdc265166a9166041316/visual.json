@@ -4,10 +4,10 @@
   "position": {
     "x": 0,
     "y": 576.95364238410593,
-    "z": 3,
+    "z": 3000,
     "height": 491.12582781456956,
     "width": 960,
-    "tabOrder": 3
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "tableEx",
@@ -200,118 +200,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "a1dbe5feee65c8ab4c82",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_pays"
-              }
-            },
-            "Property": "nom_pays"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "9ac0276e0a73ac9d9b2c",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix TTC"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "88471df343fefa019380",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix HT"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "1090d6b9d660abafb3aa",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Part des taxes"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "a66f36e904e660883d20",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Rang TTC"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "33692c3e24eac3de0bc5",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Rang HT"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "cce486ccae4eefe20a22",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Écart TTC avec la France"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "644d996071ef1d539f0f",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Écart HT avec la France"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "35bac7cd41a708eaa92f",
         "field": {

@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 173.24503311258277,
-    "z": 3,
+    "z": 3000,
     "height": 907.5496688741722,
     "width": 936.158940397351,
-    "tabOrder": 3
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "filledMap",
@@ -340,105 +340,6 @@
           ]
         },
         "howCreated": "User"
-      },
-      {
-        "name": "2cf8aebb111232ab4a38",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_departement"
-              }
-            },
-            "Property": "Lieu"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "870dbbbf73f6d4739f26",
-        "field": {
-          "Aggregation": {
-            "Expression": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "dim_departement"
-                  }
-                },
-                "Property": "departement"
-              }
-            },
-            "Function": 3
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "cfe8fd990c1a62635fc0",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Prix médian département"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "2049bcc70fceda550756",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Écart au national"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "cbfeabc48094ce34c9d8",
-        "field": {
-          "Aggregation": {
-            "Expression": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "dim_departement"
-                  }
-                },
-                "Property": "latitude"
-              }
-            },
-            "Function": 1
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "71ac68b57401ec95d709",
-        "field": {
-          "Aggregation": {
-            "Expression": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "dim_departement"
-                  }
-                },
-                "Property": "longitude"
-              }
-            },
-            "Function": 1
-          }
-        },
-        "type": "Advanced"
       }
     ]
   }

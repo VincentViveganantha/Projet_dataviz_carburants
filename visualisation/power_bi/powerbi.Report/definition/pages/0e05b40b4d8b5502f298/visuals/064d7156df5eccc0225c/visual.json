@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 49.271523178807946,
-    "z": 4,
+    "z": 4000,
     "height": 60.397350993377486,
     "width": 936.158940397351,
-    "tabOrder": 4
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "card",
@@ -103,20 +103,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "7c2f889b9da6b89606cb",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Couverture départements"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "c7cefc0d76e69e07136f",
         "field": {

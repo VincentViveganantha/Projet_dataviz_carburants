@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 576.95364238410593,
-    "z": 4,
+    "z": 4000,
     "height": 491.12582781456956,
     "width": 960,
-    "tabOrder": 4
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "lineChart",
@@ -215,62 +215,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "790211d98a07f11d35a1",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_date"
-              }
-            },
-            "Property": "lundi_semaine"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "a6956c71021044c4f50d",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix TTC"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "d7211b2e461b93e6c764",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Prix HT"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "35e2a08a44bb2f29fc2b",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_2"
-              }
-            },
-            "Property": "Brent (€/L)"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "83224888c6271a838dcb",
         "field": {

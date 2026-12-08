@@ -4,10 +4,10 @@
   "position": {
     "x": 27.019867549668874,
     "y": 109.66887417218544,
-    "z": 2,
+    "z": 2000,
     "height": 502.25165562913907,
     "width": 921.85430463576165,
-    "tabOrder": 2
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "lineChart",
@@ -188,34 +188,6 @@
           ]
         },
         "howCreated": "User"
-      },
-      {
-        "name": "2c91a728d8dc6d476c7b",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_date"
-              }
-            },
-            "Property": "jour"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "72824469d9205b8dd64c",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Prix médian national"
-          }
-        },
-        "type": "Advanced"
       }
     ]
   }

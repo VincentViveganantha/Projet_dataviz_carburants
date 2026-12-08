@@ -8,17 +8,19 @@ table Mesures_page_3
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	measure 'Baisse des accises depuis janvier (ct)' =
+	measure 'Baisse des accises depuis janvier' =
 			
 			IF ( NOT ISBLANK ( [Accises] ), 100 * ( [Accises en janvier 2026] - [Accises] ) )
+		formatString: 0.0" ct/L"
 		lineageTag: f16310ed-01e8-4a13-95b5-c44d2624997c
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Taux de TVA' = AVERAGE ( fait_prix_pays_semaine[taux_tva] )
+		formatString: 0" %"
 		lineageTag: 0f1155fb-b92a-463f-bc93-4545f38212df
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Prix HT des témoins' =
 			
@@ -30,9 +32,10 @@ table Mesures_page_3
 	measure 'Écart HT avec les témoins (ct)' =
 			
 			IF ( NOT ISBLANK ( [Prix HT] ), 100 * ( [Prix HT] - [Prix HT des témoins] ) )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
 		lineageTag: 37cf9f91-b16a-4075-bf5c-7b31fc6fffb0
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	partition Mesures_page_3 = m
 		mode: import

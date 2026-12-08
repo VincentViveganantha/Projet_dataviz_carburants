@@ -4,10 +4,10 @@
   "position": {
     "x": 27.019867549668874,
     "y": 627.81456953642385,
-    "z": 5,
+    "z": 5000,
     "height": 452.98013245033115,
     "width": 921.85430463576165,
-    "tabOrder": 5
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "barChart",
@@ -183,34 +183,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "ea428ff2028bad69b573",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_departement"
-              }
-            },
-            "Property": "region"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "d8ea536d7882ada99428",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Écart au national"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "ff0e552f5b5348f8d86d",
         "field": {

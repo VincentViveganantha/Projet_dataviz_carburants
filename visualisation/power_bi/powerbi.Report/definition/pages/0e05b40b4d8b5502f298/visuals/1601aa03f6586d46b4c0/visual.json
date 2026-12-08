@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 109.66887417218544,
-    "z": 1,
+    "z": 1000,
     "height": 63.576158940397356,
     "width": 936.158940397351,
-    "tabOrder": 1
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -111,76 +111,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "1f494408436eb113e2a2",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Dernier jour collecté"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "d40bca7a3bb835a6a811",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Prix national du jour"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "0179184506c919d0e6a0",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Variation sur 7 jours"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "095650c07f41405ec4ed",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Stations suivies"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "01d5daf6965dc7776488",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Mesures_page_1"
-              }
-            },
-            "Property": "Surcoût autoroute"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "fb9a3a82cf0f0d82530b",
         "field": {

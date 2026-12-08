@@ -145,23 +145,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "715897e9066bd1afd7c8",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_carburant"
-              }
-            },
-            "Property": "libelle"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }
