@@ -20,7 +20,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Couverture départements"
@@ -39,7 +39,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "_Mesures"
+                    "Entity": "Mesures_page_1"
                   }
                 },
                 "Property": "Couverture départements"
@@ -109,7 +109,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Couverture départements"

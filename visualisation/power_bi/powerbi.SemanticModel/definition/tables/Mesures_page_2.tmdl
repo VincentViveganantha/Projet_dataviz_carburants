@@ -1,0 +1,111 @@
+table Mesures_page_2
+	lineageTag: 0a0d7c2f-2084-4104-82d4-8790dd7feb2e
+
+	measure 'Prix TTC' = AVERAGE ( fait_prix_pays_semaine[prix_ttc] )
+		formatString: 0.000" €/L"
+		lineageTag: 5be15fe1-0c67-4aeb-9cd3-e14197e80f1a
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Prix HT' = AVERAGE ( fait_prix_pays_semaine[prix_ht] )
+		formatString: 0.000" €/L"
+		lineageTag: 2b3f60e5-7e81-4df5-bc69-4b8fcd3e58df
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Accises = AVERAGE ( fait_prix_pays_semaine[accises_et_autres] )
+		formatString: 0.000" €/L"
+		lineageTag: e5d2948d-bc20-4ef7-9a04-98f6a0da152b
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure TVA = AVERAGE ( fait_prix_pays_semaine[tva] )
+		formatString: 0.000" €/L"
+		lineageTag: a5de20e4-23b1-4ead-93c6-b5cf08c866cd
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Taxes = [Prix TTC] - [Prix HT]
+		formatString: 0.000" €/L"
+		lineageTag: c04a58b8-e44c-45fe-8a30-9d9bedd87437
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Part des taxes' = DIVIDE ( [Taxes], [Prix TTC] )
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 71c89e6b-2114-4c65-a53e-19c1d878d5c7
+
+	measure 'Dernière semaine du Bulletin' =
+			
+			CALCULATE ( MAX ( dim_date[jour] ), fait_prix_pays_semaine )
+		formatString: dd/mm/yy
+		lineageTag: 0df2c102-4f7b-4082-8efe-dce120509c3f
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Prix TTC France' =
+			
+			CALCULATE ( [Prix TTC], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+		formatString: 0.000" €/L"
+		lineageTag: a544aa11-83ba-45de-9bc4-b822d889a739
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Prix HT France' =
+			
+			CALCULATE ( [Prix HT], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+		formatString: 0.000" €/L"
+		lineageTag: 83e752e8-2dd7-40d5-875b-b59edcdbeeaa
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Écart TTC avec la France' = 100 * ( [Prix TTC] - [Prix TTC France] )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
+		lineageTag: 9a483399-a65f-4ea6-95ca-e411fba3fc76
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Écart HT avec la France' = 100 * ( [Prix HT] - [Prix HT France] )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
+		lineageTag: 85cb5284-47fc-4dc2-b40a-ff0b6a58cb1d
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Rang TTC' =
+			
+			IF ( NOT ISBLANK ( [Prix TTC] ), RANKX ( ALL ( dim_pays ), [Prix TTC], , ASC, DENSE ) )
+		formatString: 0
+		lineageTag: dae413b0-b967-4960-b3b4-6651fd9b1b10
+
+	measure 'Rang HT' =
+			
+			IF ( NOT ISBLANK ( [Prix HT] ), RANKX ( ALL ( dim_pays ), [Prix HT], , ASC, DENSE ) )
+		formatString: 0
+		lineageTag: f05ea561-52ad-4447-b5c4-ff24d93cfe0c
+
+	measure 'Brent (€/L)' = AVERAGE ( fait_marche_jour[brent_eur_litre] )
+		formatString: 0.000" €/L"
+		lineageTag: c7b16606-b6b7-4984-b89a-3c717394b52d
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Raffinage, transport et marges (€/L)' =
+			
+			IF ( NOT ISBLANK ( [Prix HT] ) && NOT ISBLANK ( [Brent (€/L)] ), [Prix HT] - [Brent (€/L)] )
+		formatString: 0.000" €/L"
+		lineageTag: 7cea959b-316b-404c-b5cd-d00b4b77376f
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition Mesures_page_2 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonne 1" = _t]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Colonne 1", type text}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Colonne 1"})
+				in
+				    #"Colonnes supprimées"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,455 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "cdc265166a9166041316",
+  "position": {
+    "x": 0,
+    "y": 576.95364238410593,
+    "z": 3,
+    "height": 491.12582781456956,
+    "width": 960,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_pays"
+                    }
+                  },
+                  "Property": "nom_pays"
+                }
+              },
+              "queryRef": "dim_pays.nom",
+              "nativeQueryRef": "nom_pays"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Prix TTC"
+                }
+              },
+              "queryRef": "Mesures_page_2.Prix TTC",
+              "nativeQueryRef": "Prix TTC"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Prix HT"
+                }
+              },
+              "queryRef": "Mesures_page_2.Prix HT",
+              "nativeQueryRef": "Prix HT"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Part des taxes"
+                }
+              },
+              "queryRef": "Mesures_page_2.Part des taxes",
+              "nativeQueryRef": "Part des taxes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Rang TTC"
+                }
+              },
+              "queryRef": "Mesures_page_2.Rang TTC",
+              "nativeQueryRef": "Rang TTC"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Rang HT"
+                }
+              },
+              "queryRef": "Mesures_page_2.Rang HT",
+              "nativeQueryRef": "Rang HT"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Écart TTC avec la France"
+                }
+              },
+              "queryRef": "Mesures_page_2.Écart TTC avec la France (ct)",
+              "nativeQueryRef": "Écart TTC avec la France"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Écart HT avec la France"
+                }
+              },
+              "queryRef": "Mesures_page_2.Écart HT avec la France (ct)",
+              "nativeQueryRef": "Écart HT avec la France"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Mesures_page_2"
+                  }
+                },
+                "Property": "Prix TTC"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Arial'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a1dbe5feee65c8ab4c82",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_pays"
+              }
+            },
+            "Property": "nom_pays"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "9ac0276e0a73ac9d9b2c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Prix TTC"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "88471df343fefa019380",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Prix HT"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1090d6b9d660abafb3aa",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Part des taxes"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a66f36e904e660883d20",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Rang TTC"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "33692c3e24eac3de0bc5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Rang HT"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "cce486ccae4eefe20a22",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Écart TTC avec la France"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "644d996071ef1d539f0f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Écart HT avec la France"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "35bac7cd41a708eaa92f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "Semaines avant dernier Bulletin"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_date",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "d"
+                        }
+                      },
+                      "Property": "Semaines avant dernier Bulletin"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "cc6c31110bab52ccbb2e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_pays"
+              }
+            },
+            "Property": "code_pays"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_pays",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "code_pays"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'BE'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'DE'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'ES'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'FR'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'IT'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'LU'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

@@ -20,7 +20,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Dernier jour collecté"
@@ -34,7 +34,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Prix national du jour"
@@ -48,7 +48,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Variation sur 7 jours"
@@ -62,7 +62,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Stations suivies"
@@ -76,7 +76,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Surcoût autoroute"
@@ -117,7 +117,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Dernier jour collecté"
@@ -131,7 +131,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Prix national du jour"
@@ -145,7 +145,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Variation sur 7 jours"
@@ -159,7 +159,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Stations suivies"
@@ -173,7 +173,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Surcoût autoroute"

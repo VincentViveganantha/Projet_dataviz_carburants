@@ -9,11 +9,11 @@ table dim_pays
 
 		annotation SummarizationSetBy = Automatic
 
-	column nom
+	column nom_pays
 		dataType: string
 		lineageTag: 85beca0d-a5f9-44d2-b31e-c8af2063664b
 		summarizeBy: none
-		sourceColumn: nom
+		sourceColumn: nom_pays
 
 		annotation SummarizationSetBy = Automatic
 
@@ -87,9 +87,10 @@ table dim_pays
 		source =
 				let
 				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
-				    carburants_dw_dim_pays = Source{[Schema="carburants_dw",Item="dim_pays"]}[Data]
+				    carburants_dw_dim_pays = Source{[Schema="carburants_dw",Item="dim_pays"]}[Data],
+				    #"Colonnes renommées" = Table.RenameColumns(carburants_dw_dim_pays,{{"nom", "nom_pays"}})
 				in
-				    carburants_dw_dim_pays
+				    #"Colonnes renommées"
 
 	annotation PBI_ResultType = Table
 

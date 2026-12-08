@@ -126,6 +126,15 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Semaines avant dernier Bulletin' =
+			
+			INT ( DATEDIFF ( dim_date[jour], MAXX ( fait_prix_pays_semaine, RELATED ( dim_date[jour] ) ), DAY ) / 7 )
+		formatString: 0
+		lineageTag: 2e2cf13d-a232-4d60-81ae-a1f5c300ebd1
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_date = m
 		mode: import
 		source =

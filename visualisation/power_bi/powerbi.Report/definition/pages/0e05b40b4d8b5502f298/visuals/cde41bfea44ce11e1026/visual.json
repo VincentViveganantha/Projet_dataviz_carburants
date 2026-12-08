@@ -39,7 +39,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Mesures"
+                      "Entity": "Mesures_page_1"
                     }
                   },
                   "Property": "Prix médian national"
@@ -209,7 +209,7 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "_Mesures"
+                "Entity": "Mesures_page_1"
               }
             },
             "Property": "Prix médian national"

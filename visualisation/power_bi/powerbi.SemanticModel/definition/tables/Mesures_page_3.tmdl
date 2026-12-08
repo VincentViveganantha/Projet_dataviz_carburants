@@ -1,0 +1,50 @@
+table Mesures_page_3
+	lineageTag: 8150cf9e-1842-45f2-a745-6b9d956d9a77
+
+	measure 'Accises en janvier 2026' =
+			
+			CALCULATE ( [Accises], REMOVEFILTERS ( dim_date ), dim_date[annee] = 2026, dim_date[mois] = 1 )
+		lineageTag: aa9899b6-4f14-41fc-8d2e-0ed9a28263d5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Baisse des accises depuis janvier (ct)' =
+			
+			IF ( NOT ISBLANK ( [Accises] ), 100 * ( [Accises en janvier 2026] - [Accises] ) )
+		lineageTag: f16310ed-01e8-4a13-95b5-c44d2624997c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Taux de TVA' = AVERAGE ( fait_prix_pays_semaine[taux_tva] )
+		lineageTag: 0f1155fb-b92a-463f-bc93-4545f38212df
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Prix HT des témoins' =
+			
+			CALCULATE ( [Prix HT], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] IN { "FR", "BE", "NL" } )
+		lineageTag: 544ba7b6-2105-416c-9482-ffaddc60ad24
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Écart HT avec les témoins (ct)' =
+			
+			IF ( NOT ISBLANK ( [Prix HT] ), 100 * ( [Prix HT] - [Prix HT des témoins] ) )
+		lineageTag: 37cf9f91-b16a-4075-bf5c-7b31fc6fffb0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Mesures_page_3 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonne 1" = _t]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Colonne 1", type text}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Colonne 1"})
+				in
+				    #"Colonnes supprimées"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

@@ -1,4 +1,4 @@
-table _Mesures
+table Mesures_page_1
 	lineageTag: 515cd1d5-14b4-40c7-b2ee-578037ae03ad
 
 	measure 'Dernier jour collecté' = CALCULATE ( MAX ( dim_date[jour] ), fait_prix_national_jour )
@@ -83,7 +83,7 @@ table _Mesures
 		formatString: 0
 		lineageTag: 48ba97ed-73ea-4e55-9ced-011f7437d376
 
-	partition _Mesures = m
+	partition Mesures_page_1 = m
 		mode: import
 		source =
 				let
@@ -92,6 +92,8 @@ table _Mesures
 				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Colonne 1"})
 				in
 				    #"Colonnes supprimées"
+
+	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 

@@ -1,0 +1,42 @@
+table Mesures_page_5
+	lineageTag: cb31a05b-f9ef-42f1-afcd-6b752b6b81ba
+
+	measure 'Bulletin UE France' = [Prix TTC France]
+		lineageTag: 301e5b7c-d22e-4581-86b1-1a9f5c033021
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Médiane de nos stations' = [Prix médian national]
+		lineageTag: adb0ea1c-4f9e-4e68-b7e5-794225e4c6c6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Écart Bulletin − stations (ct)' =
+			
+			VAR b = [Bulletin UE France]
+			VAR s = [Médiane de nos stations]
+			RETURN IF ( NOT ISBLANK ( b ) && NOT ISBLANK ( s ), 100 * ( b - s ) )
+		lineageTag: 34647786-bd6c-4e38-b76b-8d53c4f9bbc6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dernier chargement MySQL' = MAX ( journal_chargement[charge_le] )
+		formatString: General Date
+		lineageTag: a275a4f4-0e8e-4ce8-bee3-bc5a746a4e3d
+
+	measure 'Lignes chargées' = SUM ( journal_chargement[lignes_table] )
+		formatString: 0
+		lineageTag: 54ae602c-4a6c-4d4f-b92b-21a6ae37a9d1
+
+	partition Mesures_page_5 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonne 1" = _t]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Colonne 1", type text}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Colonne 1"})
+				in
+				    #"Colonnes supprimées"
+
+	annotation PBI_ResultType = Table
+
