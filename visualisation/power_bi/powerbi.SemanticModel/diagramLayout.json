@@ -1,0 +1,191 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 6.0002394395905867,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 422.42279299300333,
+            "y": 340.74130925998759
+          },
+          "nodeIndex": "dim_carburant",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1092.7087215619968,
+            "y": 0
+          },
+          "nodeIndex": "dim_date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1824.0675020754111,
+            "y": 505.25441366236532
+          },
+          "nodeIndex": "dim_departement",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 946.43460211353545
+          },
+          "nodeIndex": "dim_pays",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 919.44489213990687,
+            "y": 910.25380415037034
+          },
+          "nodeIndex": "dim_type_route",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 224.27140095740378,
+            "y": 711.62872069417438
+          },
+          "nodeIndex": "fait_consommation_pays_annee",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 391.74440167876492,
+            "y": 0
+          },
+          "nodeIndex": "fait_marche_jour",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1020.7800302499229,
+            "y": 524.38205600000015
+          },
+          "nodeIndex": "fait_prix_departement_jour",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2.9214256358199009,
+            "y": 143.60610867120249
+          },
+          "nodeIndex": "fait_prix_national_jour",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 515.69793092468217,
+            "y": 755.48913060635675
+          },
+          "nodeIndex": "fait_prix_pays_semaine",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1372.1090362128998,
+            "y": 414.4369423523425
+          },
+          "nodeIndex": "fait_prix_route_jour",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1312.240321075411,
+            "y": 1031.0562350567679
+          },
+          "nodeIndex": "journal_chargement",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1603.3265650754113,
+            "y": 0
+          },
+          "nodeIndex": "v_europe_52_semaines",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2105.1460764395911,
+            "y": 599.528117528384
+          },
+          "nodeIndex": "_Mesures",
+          "nodeLineageTag": "515cd1d5-14b4-40c7-b2ee-578037ae03ad",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 56.447393005377734,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

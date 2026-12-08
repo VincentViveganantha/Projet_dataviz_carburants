@@ -132,7 +132,61 @@ def journaliser(connexion, table, mode, depuis, lues, duree):
     connexion.commit()
 
 
+# ---------------------------------------------------------------- évolutions du schéma
+
+# Colonnes ajoutées après la création de la base : CREATE TABLE IF NOT EXISTS ne modifie pas une table
+# existante, et MySQL ne connaît pas « ADD COLUMN IF NOT EXISTS ». On regarde donc information_schema.
+COLONNES_AJOUTEES = {
+    ("dim_departement", "latitude"): "DECIMAL(8, 5) NULL COMMENT 'station la plus proche du point médian des stations'",
+    ("dim_departement", "longitude"): "DECIMAL(8, 5) NULL",
+    ("dim_departement", "nb_stations_geo"): "SMALLINT NULL COMMENT 'stations ayant servi au calcul du point central'",
+}
+
+
+def migrer(cx) -> None:
+    with cx.cursor() as cur:
+        for (table, colonne), definition in COLONNES_AJOUTEES.items():
+            cur.execute("SELECT COUNT(*) FROM information_schema.columns "
+                        "WHERE table_schema = %s AND table_name = %s AND column_name = %s", (BASE, table, colonne))
+            if cur.fetchone()[0] == 0:
+                cur.execute(f"ALTER TABLE {table} ADD COLUMN {colonne} {definition}")
+                log.info("Colonne ajoutée : %s.%s", table, colonne)
+    cx.commit()
+
+
 # ---------------------------------------------------------------- dimensions
+
+def code_departement(valeur) -> str:
+    """« 1 » → « 01 », « 2a » → « 2A » : la même écriture que la collection departements."""
+    v = str(valeur).strip().upper()
+    return v.zfill(2) if v.isdigit() and len(v) < 2 else v
+
+
+def points_centraux(mongo) -> dict:
+    """Point de référence de chaque département, pour la carte de Power BI.
+
+    On calcule le point médian des stations (médiane des latitudes et des longitudes : une station mal
+    géolocalisée ne le déplace pas), puis on retient LA STATION LA PLUS PROCHE de ce point. Une vraie
+    station du département est forcément dans le département, alors que le point médian d'un département
+    en croissant peut tomber chez le voisin (celui des Hauts-de-Seine tombe dans le bois de Boulogne, à Paris).
+    Sans ce point, Power BI devine le département d'après son nom (et place la Vienne à Vienna)."""
+    from statistics import median
+
+    coordonnees: dict[str, list] = {}
+    for s in mongo.stations.find({"latitude": {"$ne": None}, "longitude": {"$ne": None},
+                                  "code_departement": {"$ne": None}},
+                                 {"latitude": 1, "longitude": 1, "code_departement": 1}):
+        lat, lon = s["latitude"], s["longitude"]
+        if 41 <= lat <= 52 and -5.5 <= lon <= 10:              # France métropolitaine, Corse comprise
+            coordonnees.setdefault(code_departement(s["code_departement"]), []).append((lat, lon))
+
+    points = {}
+    for dep, pts in coordonnees.items():
+        lat_m, lon_m = median(p[0] for p in pts), median(p[1] for p in pts)
+        lat, lon = min(pts, key=lambda p: (p[0] - lat_m) ** 2 + ((p[1] - lon_m) * 0.7) ** 2)  # cos(46°) ≈ 0,7
+        points[dep] = (round(lat, 5), round(lon, 5), len(pts))
+    return points
+
 
 def charger_dimensions(cx, mongo) -> set[str]:
     # Le calendrier va jusqu'à la fin de l'année suivante : il avance tout seul à chaque chargement,
@@ -152,9 +206,15 @@ def charger_dimensions(cx, mongo) -> set[str]:
     ecrire(cx, "dim_type_route", ["type_route", "libelle"], ["type_route"], list(TYPES_ROUTE.items()))
 
     departements = list(mongo.departements.find())
-    ecrire(cx, "dim_departement", ["code_departement", "departement", "code_region", "region"], ["code_departement"],
-           [(d["_id"], d.get("departement") or d["_id"], d.get("code_region"), d.get("region"))
-            for d in departements])
+    centres = points_centraux(mongo)
+    ecrire(cx, "dim_departement",
+           ["code_departement", "departement", "code_region", "region", "latitude", "longitude", "nb_stations_geo"],
+           ["code_departement"],
+           [(d["_id"], d.get("departement") or d["_id"], d.get("code_region"), d.get("region"),
+             *centres.get(d["_id"], (None, None, None))) for d in departements])
+    sans_point = sorted(d["_id"] for d in departements if d["_id"] not in centres)
+    if sans_point:
+        log.warning("Départements sans point central (aucune station géolocalisée) : %s", ", ".join(sans_point))
 
     pays = list(mongo.pays.find())
     ecrire(cx, "dim_pays",
@@ -273,6 +333,7 @@ def main():
     log.info("Schéma : %d instructions", executer_fichier(cx, "01_schema.sql"))
     cx.close()
     cx = connexion_mysql()
+    migrer(cx)
     log.info("Fonctions, procédures et vues : %d instructions", executer_fichier(cx, "02_procedures.sql"))
     if args.schema:
         return 0

@@ -1,0 +1,30 @@
+table dim_type_route
+	lineageTag: b0f94ee0-08b0-4999-9329-af73b811ddea
+
+	column type_route
+		dataType: string
+		lineageTag: 580b3c45-f1bf-4f09-aea4-f59cc236199a
+		summarizeBy: none
+		sourceColumn: type_route
+
+		annotation SummarizationSetBy = Automatic
+
+	column libelle
+		dataType: string
+		lineageTag: a9825ca3-0a44-4aa7-a48e-b295815c34b6
+		summarizeBy: none
+		sourceColumn: libelle
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_type_route = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_dim_type_route = Source{[Schema="carburants_dw",Item="dim_type_route"]}[Data]
+				in
+				    carburants_dw_dim_type_route
+
+	annotation PBI_ResultType = Table
+

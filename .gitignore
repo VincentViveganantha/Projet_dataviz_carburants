@@ -13,6 +13,12 @@ data/neo4j/
 cartes/
 
 
+# Power BI : le rapport est versionné au format projet (.pbip, en texte) ;
+# le .pbix binaire, le cache des données importées et les réglages locaux restent hors de Git
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
 # Extraits Tableau (lourds, régénérables)
 *.hyper
 *.tde

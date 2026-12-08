@@ -1,0 +1,139 @@
+table dim_date
+	lineageTag: e1cd6ee4-b86e-4051-ae26-be83057f6c27
+	dataCategory: Time
+
+	column date_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f8f30508-adaf-47d2-9e14-18acda5c20e2
+		summarizeBy: none
+		sourceColumn: date_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column jour
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 92a5322f-0e87-434d-bfdd-e27b1b63987c
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f44698e-2e60-4d3d-84bf-7ded515fc045
+		summarizeBy: none
+		sourceColumn: annee
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 12f77844-ebc6-4345-b75a-d2b9aae9114c
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column mois
+		dataType: int64
+		formatString: 0
+		lineageTag: cb9c16fa-4411-47d8-a16e-8144e457dd35
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = User
+
+	column nom_mois
+		dataType: string
+		lineageTag: d06e861b-eeba-42d4-956f-d3fef98599ca
+		summarizeBy: none
+		sourceColumn: nom_mois
+		sortByColumn: mois
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column annee_iso
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b92002a-bc26-4ddf-9f09-5364f3d84d7d
+		summarizeBy: none
+		sourceColumn: annee_iso
+
+		annotation SummarizationSetBy = User
+
+	column semaine_iso
+		dataType: int64
+		formatString: 0
+		lineageTag: d4072e1b-d3ae-44a0-9d9a-8b3ebe46ac7b
+		summarizeBy: none
+		sourceColumn: semaine_iso
+
+		annotation SummarizationSetBy = User
+
+	column lundi_semaine
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 30823676-9378-4b0a-a864-a45f3a708c20
+		summarizeBy: none
+		sourceColumn: lundi_semaine
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jour_semaine
+		dataType: int64
+		formatString: 0
+		lineageTag: 7adf42aa-8961-4413-930b-371e1f990087
+		summarizeBy: none
+		sourceColumn: jour_semaine
+
+		annotation SummarizationSetBy = User
+
+	column nom_jour
+		dataType: string
+		lineageTag: eb8a5923-09ca-4b1b-bb83-65f84cfdf277
+		summarizeBy: none
+		sourceColumn: nom_jour
+		sortByColumn: jour_semaine
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 18b01c7a-9c04-4d9b-9e1d-84d40e185ed9
+		summarizeBy: none
+		sourceColumn: est_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Jours avant dernier' = DATEDIFF ( dim_date[jour], MAXX ( fait_prix_national_jour, RELATED ( dim_date[jour] ) ), DAY )
+		formatString: 0
+		lineageTag: 9c135ed5-7d3c-4b4f-8f4d-dba54ab5cd0e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_dim_date = Source{[Schema="carburants_dw",Item="dim_date"]}[Data]
+				in
+				    carburants_dw_dim_date
+
+	annotation PBI_ResultType = Table
+

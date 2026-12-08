@@ -1,0 +1,118 @@
+table v_europe_52_semaines
+	lineageTag: 1e3a1309-1ec6-4b2f-91d9-ca2a20c2fb37
+
+	column code_pays
+		dataType: string
+		lineageTag: ad50daf5-d15a-4dd6-964b-ca476e6eb736
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column pays
+		dataType: string
+		lineageTag: 84bae1dd-392a-4da4-b3ea-174d478aff53
+		summarizeBy: none
+		sourceColumn: pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column voisin_france
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 26a894ab-7c38-4ee9-978d-92254abfa455
+		summarizeBy: none
+		sourceColumn: voisin_france
+
+		annotation SummarizationSetBy = Automatic
+
+	column taxe_carbone_eur_t_2026
+		dataType: double
+		lineageTag: cd95ac66-b4a4-416a-abf2-b55e8d428c76
+		summarizeBy: sum
+		sourceColumn: taxe_carbone_eur_t_2026
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column raffineries_2025
+		dataType: int64
+		formatString: 0
+		lineageTag: 4406bc2f-547c-4eb9-a52f-ac319c7a5c97
+		summarizeBy: sum
+		sourceColumn: raffineries_2025
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacite_raffinage_mt_2025
+		dataType: double
+		lineageTag: 170d25b5-560e-40b5-ad54-0bc2f2723c38
+		summarizeBy: sum
+		sourceColumn: capacite_raffinage_mt_2025
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_ttc
+		dataType: double
+		lineageTag: d5301507-1635-4369-894b-bd6fe2d5a77e
+		summarizeBy: sum
+		sourceColumn: prix_ttc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_ht
+		dataType: double
+		lineageTag: 5a2946ef-aa2a-40c6-aa1c-e0f2fb4831ee
+		summarizeBy: sum
+		sourceColumn: prix_ht
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxes
+		dataType: double
+		lineageTag: 23436771-693b-46e2-aac3-1da400dd798c
+		summarizeBy: sum
+		sourceColumn: taxes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column accises
+		dataType: double
+		lineageTag: 319db483-c47b-40d7-8707-7a55d4eeb11e
+		summarizeBy: sum
+		sourceColumn: accises
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column couverture_raffinage_pct
+		dataType: double
+		lineageTag: d2a116e7-39cc-4b00-b150-a462ec825cbe
+		summarizeBy: sum
+		sourceColumn: couverture_raffinage_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition v_europe_52_semaines = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_v_europe_52_semaines = Source{[Schema="carburants_dw",Item="v_europe_52_semaines"]}[Data]
+				in
+				    carburants_dw_v_europe_52_semaines
+
+	annotation PBI_ResultType = Table
+

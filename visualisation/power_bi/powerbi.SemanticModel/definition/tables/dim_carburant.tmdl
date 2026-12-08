@@ -1,0 +1,42 @@
+table dim_carburant
+	lineageTag: 5e2b67ca-d5fc-490b-86c7-73088fa4cf7e
+
+	column carburant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bb6f9a0-f227-40a9-b56a-d3fc9751e281
+		summarizeBy: none
+		sourceColumn: carburant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column code
+		dataType: string
+		lineageTag: f3967440-0ed4-4e8f-b13c-886bf011214f
+		summarizeBy: none
+		sourceColumn: code
+
+		annotation SummarizationSetBy = Automatic
+
+	column libelle
+		dataType: string
+		lineageTag: 09c45016-f6b7-403a-8f49-03555de993d6
+		summarizeBy: none
+		sourceColumn: libelle
+		sortByColumn: carburant_id
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_carburant = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_dim_carburant = Source{[Schema="carburants_dw",Item="dim_carburant"]}[Data]
+				in
+				    carburants_dw_dim_carburant
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,61 @@
+table fait_marche_jour
+	lineageTag: 90f02a22-1e97-4871-95d5-31141504b9be
+
+	column date_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6970b102-7284-48fa-b05f-8e4b0ab0cd7a
+		summarizeBy: none
+		sourceColumn: date_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column brent_usd_baril
+		dataType: double
+		lineageTag: c3361769-b2ba-4142-ad99-0bd932e32732
+		summarizeBy: sum
+		sourceColumn: brent_usd_baril
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_usd
+		dataType: double
+		lineageTag: f47c10ec-4515-423f-9cdb-6af4bcc1587b
+		summarizeBy: sum
+		sourceColumn: eur_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column brent_eur_litre
+		dataType: double
+		lineageTag: c8b2b8ea-3923-45af-9185-32778e6901ef
+		summarizeBy: sum
+		sourceColumn: brent_eur_litre
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source_brent
+		dataType: string
+		lineageTag: 3b4d7370-f46f-4e16-b991-ba112a001a4c
+		summarizeBy: none
+		sourceColumn: source_brent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fait_marche_jour = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_fait_marche_jour = Source{[Schema="carburants_dw",Item="fait_marche_jour"]}[Data]
+				in
+				    carburants_dw_fait_marche_jour
+
+	annotation PBI_ResultType = Table
+

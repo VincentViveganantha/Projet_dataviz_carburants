@@ -1,0 +1,235 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1601aa03f6586d46b4c0",
+  "position": {
+    "x": 960,
+    "y": 109.66887417218544,
+    "z": 1,
+    "height": 63.576158940397356,
+    "width": 936.158940397351,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Dernier jour collecté"
+                }
+              },
+              "queryRef": "_Mesures.Dernier jour collecté",
+              "nativeQueryRef": "Dernier jour collecté"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Prix national du jour"
+                }
+              },
+              "queryRef": "_Mesures.Prix national du jour",
+              "nativeQueryRef": "Prix national du jour"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Variation sur 7 jours"
+                }
+              },
+              "queryRef": "_Mesures.Variation sur 7 jours (ct)",
+              "nativeQueryRef": "Variation sur 7 jours"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Stations suivies"
+                }
+              },
+              "queryRef": "_Mesures.Stations suivies",
+              "nativeQueryRef": "Stations suivies"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Surcoût autoroute"
+                }
+              },
+              "queryRef": "_Mesures.Surcoût autoroute (ct)",
+              "nativeQueryRef": "Surcoût autoroute"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Mesures.Stations suivies"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1f494408436eb113e2a2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Dernier jour collecté"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d40bca7a3bb835a6a811",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Prix national du jour"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0179184506c919d0e6a0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Variation sur 7 jours"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "095650c07f41405ec4ed",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Stations suivies"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "01d5daf6965dc7776488",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Mesures"
+              }
+            },
+            "Property": "Surcoût autoroute"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "fb9a3a82cf0f0d82530b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "Jours avant dernier"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_date",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "d"
+                        }
+                      },
+                      "Property": "Jours avant dernier"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

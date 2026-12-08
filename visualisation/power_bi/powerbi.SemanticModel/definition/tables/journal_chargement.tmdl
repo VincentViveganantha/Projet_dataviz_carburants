@@ -1,0 +1,97 @@
+table journal_chargement
+	lineageTag: 94891610-7359-4c06-902a-5b1f181e3467
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e400594-86cc-45b9-8a37-dd192baf09d3
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column charge_le
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9a6183ac-396d-4026-a71a-b4f61b31c7f5
+		summarizeBy: none
+		sourceColumn: charge_le
+
+		variation Variation
+			isDefault
+			relationship: c3be9469-f63a-4aa1-b437-31cff522ec73
+			defaultHierarchy: LocalDateTable_79a357fb-2d5b-4376-8c6d-d031c65fd786.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column table_cible
+		dataType: string
+		lineageTag: 926726a8-73d7-43c4-98ac-e346b79e0f6c
+		summarizeBy: none
+		sourceColumn: table_cible
+
+		annotation SummarizationSetBy = Automatic
+
+	column mode
+		dataType: string
+		lineageTag: 8eb6b6cb-5551-4c84-9d25-4e48ee9d6a4c
+		summarizeBy: none
+		sourceColumn: mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column depuis
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b4ad68e2-95e8-479f-a4f3-f6b7f2b66ff7
+		summarizeBy: none
+		sourceColumn: depuis
+
+		variation Variation
+			isDefault
+			relationship: 4b9e56e0-5c48-4418-b0e5-edaaf1e7e4fc
+			defaultHierarchy: LocalDateTable_24f5e9a3-1c05-40d0-80e4-40fbc4bf2e2a.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lignes_lues
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b45de68-4e99-4b39-8e7b-f52f11134d69
+		summarizeBy: sum
+		sourceColumn: lignes_lues
+
+		annotation SummarizationSetBy = Automatic
+
+	column lignes_table
+		dataType: int64
+		formatString: 0
+		lineageTag: bfe82ebd-ded9-4932-95ad-233112d6ae17
+		summarizeBy: sum
+		sourceColumn: lignes_table
+
+		annotation SummarizationSetBy = Automatic
+
+	column duree_s
+		dataType: double
+		lineageTag: 8ff91020-7acb-4d0e-b20a-6efdf9da57a9
+		summarizeBy: sum
+		sourceColumn: duree_s
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition journal_chargement = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_journal_chargement = Source{[Schema="carburants_dw",Item="journal_chargement"]}[Data]
+				in
+				    carburants_dw_journal_chargement
+
+	annotation PBI_ResultType = Table
+

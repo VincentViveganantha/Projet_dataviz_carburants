@@ -1,0 +1,100 @@
+table fait_prix_pays_semaine
+	lineageTag: 029578f1-d667-43c0-a216-21f4fb9b50ed
+
+	column date_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 70ef26b5-ab94-4b9f-ac78-940e60001048
+		summarizeBy: none
+		sourceColumn: date_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		lineageTag: b9aca640-3c54-4814-be97-5ec7a4f8074a
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column carburant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ed79098c-7572-49c1-abd0-f24a06085601
+		summarizeBy: none
+		sourceColumn: carburant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column prix_ttc
+		dataType: double
+		lineageTag: 7bf71cd3-e6fe-4d8d-9630-5401481a171c
+		summarizeBy: sum
+		sourceColumn: prix_ttc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_ht
+		dataType: double
+		lineageTag: c0528637-2076-4bb5-8869-3af407c869af
+		summarizeBy: sum
+		sourceColumn: prix_ht
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_tva
+		dataType: double
+		lineageTag: 3fb4cdf7-f450-4753-8b94-ba9df1c905dd
+		summarizeBy: sum
+		sourceColumn: taux_tva
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tva
+		dataType: double
+		lineageTag: 2a10ce6c-b8f2-4328-a7d0-b641cbd68b1f
+		summarizeBy: sum
+		sourceColumn: tva
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column accises_et_autres
+		dataType: double
+		lineageTag: eee0c2f5-f147-4bd0-8e43-28c7763eb460
+		summarizeBy: sum
+		sourceColumn: accises_et_autres
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column part_taxes_pct
+		dataType: double
+		lineageTag: 54c8fc1c-9d39-4822-9982-e0b9a3290c32
+		summarizeBy: sum
+		sourceColumn: part_taxes_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fait_prix_pays_semaine = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_fait_prix_pays_semaine = Source{[Schema="carburants_dw",Item="fait_prix_pays_semaine"]}[Data]
+				in
+				    carburants_dw_fait_prix_pays_semaine
+
+	annotation PBI_ResultType = Table
+

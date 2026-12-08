@@ -1,0 +1,136 @@
+table fait_prix_departement_jour
+	lineageTag: 8f4ac30f-5436-4866-8628-318e78da0936
+
+	column date_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0218f2b0-d0eb-4391-83ce-708eef0545f1
+		summarizeBy: none
+		sourceColumn: date_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_departement
+		dataType: string
+		lineageTag: 82d9e34a-7ff8-4082-b979-7dc1ec9a246d
+		summarizeBy: none
+		sourceColumn: code_departement
+
+		annotation SummarizationSetBy = Automatic
+
+	column carburant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cd8577b-2001-4437-b340-ee4f6de66191
+		summarizeBy: none
+		sourceColumn: carburant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column nb_stations
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c2a5b59-391a-4b27-8b87-53c182e10532
+		summarizeBy: sum
+		sourceColumn: nb_stations
+
+		annotation SummarizationSetBy = Automatic
+
+	column prix_median
+		dataType: double
+		lineageTag: 489a84a2-0a16-46f9-a44d-0f619369b278
+		summarizeBy: sum
+		sourceColumn: prix_median
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column q1
+		dataType: double
+		lineageTag: 761f39f7-5b48-4108-af37-95a62988b905
+		summarizeBy: sum
+		sourceColumn: q1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column q3
+		dataType: double
+		lineageTag: d691cb6d-2dbf-4211-8dbb-cb00774923ce
+		summarizeBy: sum
+		sourceColumn: q3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column iqr
+		dataType: double
+		lineageTag: e32d1ab0-95ee-4bce-aba4-9418df01b7b7
+		summarizeBy: sum
+		sourceColumn: iqr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_moyen
+		dataType: double
+		lineageTag: 398804ee-ccc1-43b0-9f5b-f436e5263ea9
+		summarizeBy: sum
+		sourceColumn: prix_moyen
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_min
+		dataType: double
+		lineageTag: 27c949f9-1a72-4b28-9ab3-658abf802941
+		summarizeBy: sum
+		sourceColumn: prix_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prix_max
+		dataType: double
+		lineageTag: 1c1076a8-9f0e-4b19-a204-aabf0ae374b7
+		summarizeBy: sum
+		sourceColumn: prix_max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nb_stations_ayant_change
+		dataType: int64
+		formatString: 0
+		lineageTag: 477f9b83-871a-41b3-b00e-0d57b1161408
+		summarizeBy: sum
+		sourceColumn: nb_stations_ayant_change
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 167cb8fe-4ab8-4e29-ab6c-add0f56fa682
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fait_prix_departement_jour = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_fait_prix_departement_jour = Source{[Schema="carburants_dw",Item="fait_prix_departement_jour"]}[Data]
+				in
+				    carburants_dw_fait_prix_departement_jour
+
+	annotation PBI_ResultType = Table
+

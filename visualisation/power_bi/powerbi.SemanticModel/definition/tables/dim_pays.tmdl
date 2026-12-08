@@ -1,0 +1,95 @@
+table dim_pays
+	lineageTag: c5e95ac3-6964-440a-a9ac-a0327d359362
+
+	column code_pays
+		dataType: string
+		lineageTag: 2ed7b63c-269c-41cf-81e2-1411ac8ae55a
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom
+		dataType: string
+		lineageTag: 85beca0d-a5f9-44d2-b31e-c8af2063664b
+		summarizeBy: none
+		sourceColumn: nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column voisin_france
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8a59697a-1f30-47fb-a578-b132076a4535
+		summarizeBy: none
+		sourceColumn: voisin_france
+
+		annotation SummarizationSetBy = Automatic
+
+	column taxe_carbone_eur_t_2026
+		dataType: double
+		lineageTag: 9ff992fc-02e0-4d65-a3c1-4511179cff5a
+		summarizeBy: sum
+		sourceColumn: taxe_carbone_eur_t_2026
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxe_carbone_depuis
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d3c9df-fe88-49fb-8db1-dcfb5314d1bd
+		summarizeBy: sum
+		sourceColumn: taxe_carbone_depuis
+
+		annotation SummarizationSetBy = Automatic
+
+	column raffineries_2025
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a4ec3ee-56a4-4595-937b-9adf4e4a5a96
+		summarizeBy: sum
+		sourceColumn: raffineries_2025
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacite_raffinage_mt_2025
+		dataType: double
+		lineageTag: 54f0578a-4074-464a-8aec-b280b5f3021d
+		summarizeBy: sum
+		sourceColumn: capacite_raffinage_mt_2025
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column remboursement_pro_eur_l
+		dataType: double
+		lineageTag: 77d96d26-ccf4-44e5-951f-770eefef038b
+		summarizeBy: sum
+		sourceColumn: remboursement_pro_eur_l
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column regle_remboursement
+		dataType: string
+		lineageTag: a313d738-8e23-414e-9cb2-359e664ca14d
+		summarizeBy: none
+		sourceColumn: regle_remboursement
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_pays = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_dim_pays = Source{[Schema="carburants_dw",Item="dim_pays"]}[Data]
+				in
+				    carburants_dw_dim_pays
+
+	annotation PBI_ResultType = Table
+

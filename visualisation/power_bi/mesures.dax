@@ -1,0 +1,149 @@
+// =====================================================================================
+// Mesures DAX du tableau de bord « Observatoire des carburants »
+// Prérequis : tables renommées sans le préfixe « carburants_dw » (dim_date, fait_prix_national_jour…)
+// Créer une table vide « _Mesures » (Accueil > Entrer des données > nom _Mesures > Charger),
+// puis, pour chaque bloc : sélectionner _Mesures > Nouvelle mesure > coller.
+// =====================================================================================
+
+
+// ----------------------------------------------------------------- colonne calculée (dans dim_date)
+// Nouvelle colonne sur dim_date : 0 = dernier jour collecté, 1 = la veille, etc.
+// Sert de filtre « dernier jour » qui avance tout seul à chaque actualisation.
+Jours avant dernier =
+DATEDIFF ( dim_date[jour], MAXX ( fait_prix_national_jour, RELATED ( dim_date[jour] ) ), DAY )
+
+// Colonne calculée sur dim_departement, pour la carte (catégorie de données : État ou province)
+Lieu = dim_departement[departement] & ", France"
+
+
+// ================================================================= page 1 : la France
+
+Dernier jour collecté =
+CALCULATE ( MAX ( dim_date[jour] ), fait_prix_national_jour )
+
+Prix médian national =
+AVERAGE ( fait_prix_national_jour[prix_median] )
+
+Prix national du jour =
+VAR j = [Dernier jour collecté]
+RETURN CALCULATE ( [Prix médian national], REMOVEFILTERS ( dim_date ), dim_date[jour] = j )
+
+Variation sur 7 jours (ct) =
+VAR j = [Dernier jour collecté]
+VAR avant = CALCULATE ( [Prix médian national], REMOVEFILTERS ( dim_date ), dim_date[jour] = j - 7 )
+RETURN IF ( NOT ISBLANK ( avant ), 100 * ( [Prix national du jour] - avant ) )
+
+Stations suivies =
+VAR j = [Dernier jour collecté]
+RETURN CALCULATE ( MAX ( fait_prix_national_jour[nb_stations] ), REMOVEFILTERS ( dim_date ), dim_date[jour] = j )
+
+Prix médian département =
+AVERAGE ( fait_prix_departement_jour[prix_median] )
+
+Écart au national (ct) =
+100 * ( [Prix médian département] - [Prix médian national] )
+
+Surcoût autoroute (ct) =
+100 * (
+    CALCULATE ( AVERAGE ( fait_prix_route_jour[prix_median] ), dim_type_route[type_route] = "A" )
+  - CALCULATE ( AVERAGE ( fait_prix_route_jour[prix_median] ), dim_type_route[type_route] = "R" )
+)
+
+Part des stations ayant changé (%) =
+DIVIDE ( SUM ( fait_prix_national_jour[nb_stations_ayant_change] ), SUM ( fait_prix_national_jour[nb_stations] ) )
+
+
+// ================================================================= page 2 : la France face à l'Europe
+
+Prix TTC = AVERAGE ( fait_prix_pays_semaine[prix_ttc] )
+Prix HT = AVERAGE ( fait_prix_pays_semaine[prix_ht] )
+Accises = AVERAGE ( fait_prix_pays_semaine[accises_et_autres] )
+TVA = AVERAGE ( fait_prix_pays_semaine[tva] )
+Taxes = [Prix TTC] - [Prix HT]
+Part des taxes = DIVIDE ( [Taxes], [Prix TTC] )
+
+Dernière semaine du Bulletin =
+CALCULATE ( MAX ( dim_date[jour] ), fait_prix_pays_semaine )
+
+Prix TTC France =
+CALCULATE ( [Prix TTC], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+
+Prix HT France =
+CALCULATE ( [Prix HT], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+
+Écart TTC avec la France (ct) = 100 * ( [Prix TTC] - [Prix TTC France] )
+Écart HT avec la France (ct) = 100 * ( [Prix HT] - [Prix HT France] )
+
+// Rang parmi les 27 pays pour la période filtrée (1 = le moins cher)
+Rang TTC =
+IF ( NOT ISBLANK ( [Prix TTC] ), RANKX ( ALL ( dim_pays ), [Prix TTC], , ASC, DENSE ) )
+
+Rang HT =
+IF ( NOT ISBLANK ( [Prix HT] ), RANKX ( ALL ( dim_pays ), [Prix HT], , ASC, DENSE ) )
+
+Brent (€/L) = AVERAGE ( fait_marche_jour[brent_eur_litre] )
+
+// À afficher avec l'axe dim_date[lundi_semaine] : le Brent de la semaine face au prix hors taxes
+Raffinage, transport et marges (€/L) =
+IF ( NOT ISBLANK ( [Prix HT] ) && NOT ISBLANK ( [Brent (€/L)] ), [Prix HT] - [Brent (€/L)] )
+
+
+// ================================================================= page 3 : les baisses de taxes de 2026
+
+// Accises et TVA de janvier 2026, pour mesurer les baisses
+Accises en janvier 2026 =
+CALCULATE ( [Accises], REMOVEFILTERS ( dim_date ), dim_date[annee] = 2026, dim_date[mois] = 1 )
+
+Baisse des accises depuis janvier (ct) =
+IF ( NOT ISBLANK ( [Accises] ), 100 * ( [Accises en janvier 2026] - [Accises] ) )
+
+Taux de TVA = AVERAGE ( fait_prix_pays_semaine[taux_tva] )
+
+// Écart de prix hors taxes avec les pays témoins (France, Belgique, Pays-Bas), qui n'ont rien changé
+Prix HT des témoins =
+CALCULATE ( [Prix HT], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] IN { "FR", "BE", "NL" } )
+
+Écart HT avec les témoins (ct) =
+IF ( NOT ISBLANK ( [Prix HT] ), 100 * ( [Prix HT] - [Prix HT des témoins] ) )
+
+
+// ================================================================= page 4 : le transporteur (Gazole)
+
+// Remboursement d'accise du Gazole professionnel : montant fixe, sauf l'Italie (accise − 0,40322 €/L)
+Remboursement pro (€/L) =
+VAR pays = SELECTEDVALUE ( dim_pays[code_pays] )
+RETURN
+    IF ( pays = "IT", MAX ( 0, [Accises] - 0.40322 ), SELECTEDVALUE ( dim_pays[remboursement_pro_eur_l] ) )
+
+// Prix payé par une entreprise : sans la TVA (récupérée) et après remboursement d'accise
+Prix transporteur (€/L) =
+IF ( NOT ISBLANK ( [Prix TTC] ), [Prix TTC] - [TVA] - [Remboursement pro (€/L)] )
+
+Plein de 500 L (€) = [Prix transporteur (€/L)] * 500
+Coût annuel d'un camion (€) = [Prix transporteur (€/L)] * 32000      // 100 000 km à 32 L aux 100 km
+Plein de 50 L particulier (€) = [Prix TTC] * 50
+
+Écart annuel avec la France (€) =
+VAR france =
+    CALCULATE ( [Coût annuel d'un camion (€)], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+RETURN IF ( NOT ISBLANK ( [Coût annuel d'un camion (€)] ), [Coût annuel d'un camion (€)] - france )
+
+Rang transporteur =
+IF ( NOT ISBLANK ( [Prix transporteur (€/L)] ),
+     RANKX ( FILTER ( ALL ( dim_pays ), NOT ISBLANK ( dim_pays[remboursement_pro_eur_l] ) || dim_pays[code_pays] = "IT" ),
+             [Prix transporteur (€/L)], , ASC, DENSE ) )
+
+
+// ================================================================= page 5 : qualité des données
+
+// Le lundi, prix France du Bulletin européen face à la médiane de nos stations (axe : dim_date[jour])
+Bulletin UE France = [Prix TTC France]
+Médiane de nos stations = [Prix médian national]
+
+Écart Bulletin − stations (ct) =
+VAR b = [Bulletin UE France]
+VAR s = [Médiane de nos stations]
+RETURN IF ( NOT ISBLANK ( b ) && NOT ISBLANK ( s ), 100 * ( b - s ) )
+
+Dernier chargement MySQL = MAX ( journal_chargement[charge_le] )
+Lignes chargées = SUM ( journal_chargement[lignes_table] )

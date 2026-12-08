@@ -1,0 +1,96 @@
+relationship c3be9469-f63a-4aa1-b437-31cff522ec73
+	joinOnDateBehavior: datePartOnly
+	fromColumn: journal_chargement.charge_le
+	toColumn: LocalDateTable_79a357fb-2d5b-4376-8c6d-d031c65fd786.Date
+
+relationship 4b9e56e0-5c48-4418-b0e5-edaaf1e7e4fc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: journal_chargement.depuis
+	toColumn: LocalDateTable_24f5e9a3-1c05-40d0-80e4-40fbc4bf2e2a.Date
+
+relationship 9218a6a9-c5ae-4e1b-a901-67d8ecbbc60c
+	fromColumn: fait_consommation_pays_annee.carburant_id
+	toColumn: dim_carburant.carburant_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship de2ce80a-0251-4e86-9000-ab875f73ec71
+	fromColumn: fait_consommation_pays_annee.code_pays
+	toColumn: dim_pays.code_pays
+
+	annotation PBI_IsFromSource = FS
+
+relationship 18ab9f34-af49-4bc7-a1d8-b5411885ef9a
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: fait_marche_jour.date_id
+	toColumn: dim_date.date_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship df4b6da7-ca87-4013-9257-2b7b0bffda9d
+	fromColumn: fait_prix_departement_jour.date_id
+	toColumn: dim_date.date_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 9465967b-fe15-481c-a171-0aa1fe840831
+	fromColumn: fait_prix_departement_jour.carburant_id
+	toColumn: dim_carburant.carburant_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 66e4a938-b943-4428-a246-6ce9b7a185c8
+	fromColumn: fait_prix_departement_jour.code_departement
+	toColumn: dim_departement.code_departement
+
+	annotation PBI_IsFromSource = FS
+
+relationship 265bbf47-b261-4958-a195-4c8e6ffb59b8
+	fromColumn: fait_prix_national_jour.date_id
+	toColumn: dim_date.date_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 34531fd7-d84c-488b-9452-5e6211a3039c
+	fromColumn: fait_prix_national_jour.carburant_id
+	toColumn: dim_carburant.carburant_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 526f1533-c653-4031-b4ae-141e3c23a369
+	fromColumn: fait_prix_pays_semaine.date_id
+	toColumn: dim_date.date_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 74d9a974-60ed-4111-95eb-0fefec71a821
+	fromColumn: fait_prix_pays_semaine.carburant_id
+	toColumn: dim_carburant.carburant_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship ea413eda-8a83-4b09-b2dd-7fd0a3be6d44
+	fromColumn: fait_prix_pays_semaine.code_pays
+	toColumn: dim_pays.code_pays
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1fc71c27-7e87-4ab0-b63c-9224855e8bcf
+	fromColumn: fait_prix_route_jour.date_id
+	toColumn: dim_date.date_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 8decebe0-a660-48b5-b040-0ceab0e2c319
+	fromColumn: fait_prix_route_jour.carburant_id
+	toColumn: dim_carburant.carburant_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 620a90f2-bda6-4e85-8555-f3b227160aaa
+	fromColumn: fait_prix_route_jour.type_route
+	toColumn: dim_type_route.type_route
+
+	annotation PBI_IsFromSource = FS
+

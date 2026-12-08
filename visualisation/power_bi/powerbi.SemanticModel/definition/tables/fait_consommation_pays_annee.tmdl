@@ -1,0 +1,50 @@
+table fait_consommation_pays_annee
+	lineageTag: 3ea9220e-e90f-4a56-8c8e-1b55a43f741f
+
+	column annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e3ef3f4-4dbd-4439-bdb5-6610b74e4c11
+		summarizeBy: sum
+		sourceColumn: annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		lineageTag: 41cac8be-8c5f-4ece-abad-84a32d9c1eba
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column carburant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b2e7e96-ecb9-497d-b0b3-f1ad9d99cf09
+		summarizeBy: none
+		sourceColumn: carburant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column consommation_kt
+		dataType: double
+		lineageTag: 572e46ed-b304-4e3d-ac34-35df1cb8a5dc
+		summarizeBy: sum
+		sourceColumn: consommation_kt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fait_consommation_pays_annee = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_fait_consommation_pays_annee = Source{[Schema="carburants_dw",Item="fait_consommation_pays_annee"]}[Data]
+				in
+				    carburants_dw_fait_consommation_pays_annee
+
+	annotation PBI_ResultType = Table
+

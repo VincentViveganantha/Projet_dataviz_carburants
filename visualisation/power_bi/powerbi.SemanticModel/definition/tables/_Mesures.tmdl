@@ -1,0 +1,97 @@
+table _Mesures
+	lineageTag: 515cd1d5-14b4-40c7-b2ee-578037ae03ad
+
+	measure 'Dernier jour collecté' = CALCULATE ( MAX ( dim_date[jour] ), fait_prix_national_jour )
+		formatString: dd/mm/yy
+		lineageTag: 385bc914-0459-45ca-b917-ff4d9ef8ab6c
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Prix médian national' =
+			
+			AVERAGE ( fait_prix_national_jour[prix_median] )
+		formatString: 0.000" €/L"
+		lineageTag: 956072eb-2468-4408-8db7-56f7fb05bb6b
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Prix national du jour' =
+			
+			VAR j = [Dernier jour collecté]
+			RETURN CALCULATE ( [Prix médian national], REMOVEFILTERS ( dim_date ), dim_date[jour] = j )
+		formatString: 0.000" €/L"
+		lineageTag: 52b9e782-ed5c-4664-81b2-70cbbf6e3aa8
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Variation sur 7 jours' =
+			
+			VAR j = [Dernier jour collecté]
+			VAR avant = CALCULATE ( [Prix médian national], REMOVEFILTERS ( dim_date ), dim_date[jour] = j - 7 )
+			RETURN IF ( NOT ISBLANK ( avant ), 100 * ( [Prix national du jour] - avant ) )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
+		lineageTag: af03be48-180a-442e-9d54-c7022a8b1d6b
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Stations suivies' =
+			
+			VAR j = [Dernier jour collecté]
+			RETURN CALCULATE ( MAX ( fait_prix_national_jour[nb_stations] ), REMOVEFILTERS ( dim_date ), dim_date[jour] = j )
+		formatString: #,0
+		lineageTag: 94865a00-a6ca-44fd-87a3-5df776ce4bb6
+
+	measure 'Prix médian département' =
+			
+			AVERAGE ( fait_prix_departement_jour[prix_median] )
+		formatString: 0.000" €/L"
+		lineageTag: 99f105e3-ab2b-4405-ab52-331a87148ed2
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Écart au national' =
+			
+			100 * ( [Prix médian département] - [Prix médian national] )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
+		lineageTag: f951c85c-44f8-4b71-b872-f3beb6ddd83f
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Surcoût autoroute' =
+			
+			100 * (
+			    CALCULATE ( AVERAGE ( fait_prix_route_jour[prix_median] ), dim_type_route[type_route] = "A" )
+			  - CALCULATE ( AVERAGE ( fait_prix_route_jour[prix_median] ), dim_type_route[type_route] = "R" )
+			)
+		formatString: 0.0" ct/L"
+		lineageTag: 80840c48-6144-425b-8c21-3e33bd34448d
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Part des stations ayant changé (%)' =
+			
+			DIVIDE ( SUM ( fait_prix_national_jour[nb_stations_ayant_change] ), SUM ( fait_prix_national_jour[nb_stations] ) )
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: dc08fb1e-4c82-419e-b213-d3b97167c1a7
+
+	measure 'Couverture départements' =
+			
+			[Départements avec un prix] & " / " & COUNTROWS ( dim_departement ) & " départements avec un prix"
+		lineageTag: 1ffcbc1b-b4b6-4b73-af8c-8187b0a8ef3f
+
+	measure 'Départements avec un prix' = COUNTROWS ( FILTER ( VALUES ( dim_departement[code_departement] ), NOT ISBLANK ( [Prix médian département] ) ) )
+		formatString: 0
+		lineageTag: 48ba97ed-73ea-4e55-9ced-011f7437d376
+
+	partition _Mesures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonne 1" = _t]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Colonne 1", type text}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Colonne 1"})
+				in
+				    #"Colonnes supprimées"
+
+	annotation PBI_ResultType = Table
+

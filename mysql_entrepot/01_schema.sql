@@ -39,7 +39,10 @@ CREATE TABLE IF NOT EXISTS dim_departement (
     code_departement VARCHAR(3)   NOT NULL PRIMARY KEY,    -- 01 … 95, 2A, 2B, 971 …
     departement      VARCHAR(60)  NOT NULL,
     code_region      VARCHAR(3)   NULL,
-    region           VARCHAR(60)  NULL
+    region           VARCHAR(60)  NULL,
+    latitude         DECIMAL(8, 5) NULL COMMENT 'station la plus proche du point médian des stations',
+    longitude        DECIMAL(8, 5) NULL,
+    nb_stations_geo  SMALLINT      NULL COMMENT 'stations ayant servi au calcul du point central'
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS dim_type_route (

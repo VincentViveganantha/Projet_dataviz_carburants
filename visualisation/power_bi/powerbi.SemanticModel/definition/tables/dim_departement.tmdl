@@ -1,0 +1,84 @@
+table dim_departement
+	lineageTag: 68951e81-c642-4c24-bcb1-0b673283f9cd
+
+	column code_departement
+		dataType: string
+		lineageTag: 965e0515-ec87-45f9-a31c-1f5b91edf769
+		summarizeBy: none
+		sourceColumn: code_departement
+
+		annotation SummarizationSetBy = Automatic
+
+	column departement
+		dataType: string
+		lineageTag: f5835407-4175-47b4-8d3f-f0fee9c52cec
+		summarizeBy: none
+		sourceColumn: departement
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_region
+		dataType: string
+		lineageTag: c8bb9219-4fb1-4b55-a92b-a56bb00e35af
+		summarizeBy: none
+		sourceColumn: code_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 690928ac-c5ce-4021-93c3-df4746586983
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lieu = dim_departement[departement] & ", France"
+		lineageTag: 040ef229-f7eb-44ca-8dfb-bfcff0ab7a44
+		dataCategory: County
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 300ae9c3-f233-4042-bdd1-ffd618e362f7
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 34314aa8-68fb-4a21-bace-8153cd164729
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nb_stations_geo
+		dataType: int64
+		formatString: 0
+		lineageTag: 40f475ac-0a2d-4773-bbec-d481503d862e
+		summarizeBy: none
+		sourceColumn: nb_stations_geo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_departement = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "carburants_dw", [ReturnSingleDatabase=true]),
+				    carburants_dw_dim_departement = Source{[Schema="carburants_dw",Item="dim_departement"]}[Data]
+				in
+				    carburants_dw_dim_departement
+
+	annotation PBI_ResultType = Table
+
