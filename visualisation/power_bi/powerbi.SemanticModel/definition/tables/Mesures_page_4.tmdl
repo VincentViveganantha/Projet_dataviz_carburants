@@ -1,55 +1,69 @@
 table Mesures_page_4
 	lineageTag: 397063ca-7720-42b4-8599-17d4ccce5262
 
-	measure 'Remboursement pro (€/L)' =
+	measure 'Remboursement pro' =
 			
 			VAR pays = SELECTEDVALUE ( dim_pays[code_pays] )
 			RETURN
 			    IF ( pays = "IT", MAX ( 0, [Accises] - 0.40322 ), SELECTEDVALUE ( dim_pays[remboursement_pro_eur_l] ) )
+		formatString: 0.000" €/L"
 		lineageTag: bd9fe20d-e770-4b6a-8888-80cbb772104d
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Prix transporteur (€/L)' =
+	measure 'Prix transporteur' =
 			
-			IF ( NOT ISBLANK ( [Prix TTC] ), [Prix TTC] - [TVA] - [Remboursement pro (€/L)] )
+			IF ( NOT ISBLANK ( [Prix TTC] ), [Prix TTC] - [TVA] - [Remboursement pro] )
+		formatString: 0.000" €/L"
 		lineageTag: 8a12ff0e-01c1-48dc-97c0-79f9bc81cc0a
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Plein de 500 L (€)' = [Prix transporteur (€/L)] * 500
+	measure 'Plein de 500 L' = [Prix transporteur] * 500
+		formatString: #,0.00" €"
 		lineageTag: fa82e2df-4bb8-4150-bd65-d496c107fa88
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Coût annuel d''un camion (€)' = ```
-			[Prix transporteur (€/L)] * 32000 
+	measure 'Coût annuel d''un camion' = ```
+			[Prix transporteur] * 32000 
 			```
+		formatString: #,0" €"
 		lineageTag: 54ffe8d9-2563-4ef5-ac49-a9aeedd712a3
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Plein de 50 L particulier (€)' = [Prix TTC] * 50
+	measure 'Plein de 50 L particulier' = [Prix TTC] * 50
+		formatString: #,0.00" €"
 		lineageTag: f67b87f9-9048-4071-b256-b02da5031904
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Écart annuel avec la France (€)' =
+	measure 'Écart annuel avec la France' =
 			
 			VAR france =
-			    CALCULATE ( [Coût annuel d'un camion (€)], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
-			RETURN IF ( NOT ISBLANK ( [Coût annuel d'un camion (€)] ), [Coût annuel d'un camion (€)] - france )
+			    CALCULATE ( [Coût annuel d'un camion], REMOVEFILTERS ( dim_pays ), dim_pays[code_pays] = "FR" )
+			RETURN IF ( NOT ISBLANK ( [Coût annuel d'un camion] ), [Coût annuel d'un camion] - france )
+		formatString: +#,0" €";-#,0" €";0" €"
 		lineageTag: 71c1dddb-4f5c-441b-a21e-4e0ba7bd6c72
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Rang transporteur' =
 			
-			IF ( NOT ISBLANK ( [Prix transporteur (€/L)] ),
+			IF ( NOT ISBLANK ( [Prix transporteur] ),
 			     RANKX ( FILTER ( ALL ( dim_pays ), NOT ISBLANK ( dim_pays[remboursement_pro_eur_l] ) || dim_pays[code_pays] = "IT" ),
-			             [Prix transporteur (€/L)], , ASC, DENSE ) )
+			             [Prix transporteur], , ASC, DENSE ) )
 		formatString: 0
 		lineageTag: 644583ee-0ea8-4c31-b8e0-912fb344c05f
+
+	measure 'Rang particulier' =
+			
+			IF ( NOT ISBLANK ( [Prix TTC] ),
+			     RANKX ( FILTER ( ALL ( dim_pays ), NOT ISBLANK ( dim_pays[remboursement_pro_eur_l] ) || dim_pays[code_pays] = "IT" ),
+			             [Prix TTC], , ASC, DENSE ) )
+		formatString: 0
+		lineageTag: 9393488e-366e-41e6-b5ac-bf8ee77405d8
 
 	partition Mesures_page_4 = m
 		mode: import

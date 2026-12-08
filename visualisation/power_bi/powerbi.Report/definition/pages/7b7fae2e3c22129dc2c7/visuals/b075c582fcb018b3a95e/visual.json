@@ -1,0 +1,439 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b075c582fcb018b3a95e",
+  "position": {
+    "x": 363.03178484107582,
+    "y": 635.30562347188265,
+    "z": 1002,
+    "height": 414.66992665036679,
+    "width": 1126.6503667481663,
+    "tabOrder": 1002
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_pays"
+                    }
+                  },
+                  "Property": "nom_pays"
+                }
+              },
+              "queryRef": "dim_pays.nom_pays",
+              "nativeQueryRef": "nom_pays"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_2"
+                    }
+                  },
+                  "Property": "Prix TTC"
+                }
+              },
+              "queryRef": "Mesures_page_2.Prix TTC",
+              "nativeQueryRef": "Prix TTC"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Rang particulier"
+                }
+              },
+              "queryRef": "Mesures_page_4.Rang particulier",
+              "nativeQueryRef": "Rang particulier"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Remboursement pro"
+                }
+              },
+              "queryRef": "Mesures_page_4.Remboursement pro",
+              "nativeQueryRef": "Remboursement pro"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Prix transporteur"
+                }
+              },
+              "queryRef": "Mesures_page_4.Prix transporteur",
+              "nativeQueryRef": "Prix transporteur"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Rang transporteur"
+                }
+              },
+              "queryRef": "Mesures_page_4.Rang transporteur",
+              "nativeQueryRef": "Rang transporteur"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Plein de 500 L"
+                }
+              },
+              "queryRef": "Mesures_page_4.Plein de 500 L",
+              "nativeQueryRef": "Plein de 500 L"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Coût annuel d'un camion"
+                }
+              },
+              "queryRef": "Mesures_page_4.Coût annuel d'un camion",
+              "nativeQueryRef": "Coût annuel d'un camion"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures_page_4"
+                    }
+                  },
+                  "Property": "Écart annuel avec la France"
+                }
+              },
+              "queryRef": "Mesures_page_4.Écart annuel avec la France",
+              "nativeQueryRef": "Écart annuel avec la France"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Mesures_page_4"
+                  }
+                },
+                "Property": "Écart annuel avec la France"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Entity": "Mesures_page_4"
+                            }
+                          },
+                          "Property": "Écart annuel avec la France"
+                        }
+                      },
+                      "FillRule": {
+                        "linearGradient3": {
+                          "min": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#257DE0'"
+                              }
+                            },
+                            "value": {
+                              "Literal": {
+                                "Value": "0D"
+                              }
+                            }
+                          },
+                          "mid": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#FFFFFF'"
+                              }
+                            },
+                            "value": {
+                              "Literal": {
+                                "Value": "0D"
+                              }
+                            }
+                          },
+                          "max": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#E66C37'"
+                              }
+                            }
+                          },
+                          "nullColoringStrategy": {
+                            "strategy": {
+                              "Literal": {
+                                "Value": "'asZero'"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Mesures_page_4.Écart annuel avec la France"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'détail par pays'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "72cc141504b7ecc95cce",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_pays"
+              }
+            },
+            "Property": "nom_pays"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1471c8a15bf38bcef4f6",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_2"
+              }
+            },
+            "Property": "Prix TTC"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "29e2433f36cc5abd09a1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Rang particulier"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a856bc362ef95d0880f5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Remboursement pro"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "083b8c5ff0c7b98e1921",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Prix transporteur"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c505a6f367e64744ca19",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Rang transporteur"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1be9662259d37e05a351",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Plein de 500 L"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8edd3e57ec9d1440326b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Coût annuel d'un camion"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "74a09c427b6bafe76558",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_4"
+              }
+            },
+            "Property": "Écart annuel avec la France"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
