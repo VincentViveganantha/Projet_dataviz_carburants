@@ -1,0 +1,241 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "114db4b5a94dfb97e89b",
+  "position": {
+    "x": 40.3883495145631,
+    "y": 622.91262135922329,
+    "z": 4,
+    "height": 422.52427184466018,
+    "width": 1826.7961165048544,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "charge_le"
+                }
+              },
+              "queryRef": "journal_chargement.charge_le",
+              "nativeQueryRef": "charge_le"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "table_cible"
+                }
+              },
+              "queryRef": "journal_chargement.table_cible",
+              "nativeQueryRef": "table_cible"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "mode"
+                }
+              },
+              "queryRef": "journal_chargement.mode",
+              "nativeQueryRef": "mode"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "depuis"
+                }
+              },
+              "queryRef": "journal_chargement.depuis",
+              "nativeQueryRef": "depuis"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "lignes_lues"
+                }
+              },
+              "queryRef": "Sum(journal_chargement.lignes_lues)",
+              "nativeQueryRef": "lignes_lues"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "lignes_table"
+                }
+              },
+              "queryRef": "Sum(journal_chargement.lignes_table)",
+              "nativeQueryRef": "lignes_table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "journal_chargement"
+                    }
+                  },
+                  "Property": "duree_s"
+                }
+              },
+              "queryRef": "Sum(journal_chargement.duree_s)",
+              "nativeQueryRef": "duree_s"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "journal_chargement"
+                  }
+                },
+                "Property": "charge_le"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "006e897c5351b14b2641",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "table_cible"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "b251157977fc68d2ec4f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "mode"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "33a5bbc4a84ad859c7a3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "charge_le"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "b0e4a6a208aefc862b7b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "depuis"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "ae019a8465e068f4de7a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "lignes_lues"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "acc49da05917064f0cdd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "lignes_table"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "499e15fcaa154db6e707",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "journal_chargement"
+              }
+            },
+            "Property": "duree_s"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

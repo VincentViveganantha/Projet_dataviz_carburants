@@ -2,27 +2,32 @@ table Mesures_page_5
 	lineageTag: cb31a05b-f9ef-42f1-afcd-6b752b6b81ba
 
 	measure 'Bulletin UE France' = [Prix TTC France]
+		formatString: 0.000" €/L"
 		lineageTag: 301e5b7c-d22e-4581-86b1-1a9f5c033021
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Médiane de nos stations' = [Prix médian national]
+		formatString: 0.000" €/L"
 		lineageTag: adb0ea1c-4f9e-4e68-b7e5-794225e4c6c6
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Écart Bulletin − stations (ct)' =
 			
 			VAR b = [Bulletin UE France]
 			VAR s = [Médiane de nos stations]
 			RETURN IF ( NOT ISBLANK ( b ) && NOT ISBLANK ( s ), 100 * ( b - s ) )
+		formatString: +0.0" ct/L";-0.0" ct/L";0.0" ct/L"
 		lineageTag: 34647786-bd6c-4e38-b76b-8d53c4f9bbc6
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Dernier chargement MySQL' = MAX ( journal_chargement[charge_le] )
-		formatString: General Date
+		formatString: dd/MM/yyyy HH:mm
 		lineageTag: a275a4f4-0e8e-4ce8-bee3-bc5a746a4e3d
+
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Lignes chargées' = SUM ( journal_chargement[lignes_table] )
 		formatString: 0

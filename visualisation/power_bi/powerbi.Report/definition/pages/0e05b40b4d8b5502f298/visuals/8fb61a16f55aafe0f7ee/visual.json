@@ -231,6 +231,34 @@
           ]
         },
         "howCreated": "User"
+      },
+      {
+        "name": "5f31e819f9787b26933f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_departement"
+              }
+            },
+            "Property": "region"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "8c547d8c7704987a53ff",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mesures_page_1"
+              }
+            },
+            "Property": "Écart au national"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

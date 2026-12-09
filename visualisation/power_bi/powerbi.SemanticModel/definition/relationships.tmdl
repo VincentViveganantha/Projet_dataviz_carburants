@@ -1,13 +1,3 @@
-relationship c3be9469-f63a-4aa1-b437-31cff522ec73
-	joinOnDateBehavior: datePartOnly
-	fromColumn: journal_chargement.charge_le
-	toColumn: LocalDateTable_79a357fb-2d5b-4376-8c6d-d031c65fd786.Date
-
-relationship 4b9e56e0-5c48-4418-b0e5-edaaf1e7e4fc
-	joinOnDateBehavior: datePartOnly
-	fromColumn: journal_chargement.depuis
-	toColumn: LocalDateTable_24f5e9a3-1c05-40d0-80e4-40fbc4bf2e2a.Date
-
 relationship 9218a6a9-c5ae-4e1b-a901-67d8ecbbc60c
 	fromColumn: fait_consommation_pays_annee.carburant_id
 	toColumn: dim_carburant.carburant_id

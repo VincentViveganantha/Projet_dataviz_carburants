@@ -7,14 +7,13 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["dim_date","dim_carburant","dim_departement","dim_pays","dim_type_route","fait_consommation_pays_annee","fait_marche_jour","fait_prix_departement_jour","fait_prix_national_jour","fait_prix_pays_semaine","fait_prix_route_jour","journal_chargement","v_europe_52_semaines","Mesures_page_1","Mesures_page_2","Mesures_page_3","Mesures_page_4","Mesures_page_5"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table dim_date
-ref table DateTableTemplate_bf70e3b7-29d6-4ebe-b03d-1b64e637b9b4
 ref table dim_carburant
 ref table dim_departement
 ref table dim_pays
@@ -26,8 +25,6 @@ ref table fait_prix_national_jour
 ref table fait_prix_pays_semaine
 ref table fait_prix_route_jour
 ref table journal_chargement
-ref table LocalDateTable_79a357fb-2d5b-4376-8c6d-d031c65fd786
-ref table LocalDateTable_24f5e9a3-1c05-40d0-80e4-40fbc4bf2e2a
 ref table v_europe_52_semaines
 ref table Mesures_page_1
 ref table Mesures_page_2
