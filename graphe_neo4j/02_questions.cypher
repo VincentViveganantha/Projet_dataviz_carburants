@@ -99,5 +99,5 @@ MATCH (dep:Departement)<-[:DANS]-(a:Station {autoroute: false})-[va:VEND]->(c:Ca
 WHERE a.id < b.id AND NOT va.perime AND NOT vb.perime
   AND point.distance(a.lieu, b.lieu) > 20000
 RETURN 'même département hors autoroute, à plus de 20 km' AS paires, count(*) AS nombre,
-       round(percentileCont(abs(va.prix - vb.prix), 0.5) * 100, 2) AS ecart_mediagit add graphe_neo4j .gitignore capturesn_cts,
+       round(percentileCont(abs(va.prix - vb.prix), 0.5) * 100, 2) AS ecart_median_cts,
        round(avg(abs(va.prix - vb.prix)) * 100, 2) AS ecart_moyen_cts;
