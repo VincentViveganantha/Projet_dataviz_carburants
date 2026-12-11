@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'SP95'"
+                                "Value": "'Gazole'"
                               }
                             }
                           ]
@@ -145,5 +145,23 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "d88d54aa476a2c848345",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_carburant"
+              }
+            },
+            "Property": "libelle"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

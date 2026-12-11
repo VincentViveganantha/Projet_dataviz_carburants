@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 1092.7087215619968,
+        "x": 0,
         "y": 0
       },
       "nodes": [
@@ -142,10 +142,11 @@
         },
         {
           "location": {
-            "x": 1312.240321075411,
-            "y": 1031.0562350567679
+            "x": 1597.461642075411,
+            "y": 846.81389105676783
           },
           "nodeIndex": "journal_chargement",
+          "nodeLineageTag": "94891610-7359-4c06-902a-5b1f181e3467",
           "size": {
             "height": 272,
             "width": 234
@@ -166,8 +167,8 @@
         },
         {
           "location": {
-            "x": 2386.2246508037711,
-            "y": 599.528117528384
+            "x": 1169.1622438037709,
+            "y": 1205.4019795283843
           },
           "nodeIndex": "Mesures_page_2",
           "nodeLineageTag": "0a0d7c2f-2084-4104-82d4-8790dd7feb2e",
@@ -179,10 +180,11 @@
         },
         {
           "location": {
-            "x": 2667.303225167951,
-            "y": 599.528117528384
+            "x": 913.45783516795109,
+            "y": 1203.6304185283841
           },
           "nodeIndex": "Mesures_page_3",
+          "nodeLineageTag": "8150cf9e-1842-45f2-a745-6b9d956d9a77",
           "size": {
             "height": 104,
             "width": 234
@@ -191,8 +193,8 @@
         },
         {
           "location": {
-            "x": 2948.381799532131,
-            "y": 599.528117528384
+            "x": 655.98186553213054,
+            "y": 1203.6304185283841
           },
           "nodeIndex": "Mesures_page_4",
           "nodeLineageTag": "397063ca-7720-42b4-8599-17d4ccce5262",
@@ -204,8 +206,8 @@
         },
         {
           "location": {
-            "x": 3229.460373896311,
-            "y": 599.528117528384
+            "x": 402.04907196006184,
+            "y": 1203.6304185283841
           },
           "nodeIndex": "Mesures_page_5",
           "nodeLineageTag": "cb31a05b-f9ef-42f1-afcd-6b752b6b81ba",
@@ -217,10 +219,11 @@
         },
         {
           "location": {
-            "x": 2105.1460764395911,
-            "y": 599.528117528384
+            "x": 1417.7804084395909,
+            "y": 1203.6304185283841
           },
           "nodeIndex": "Mesures_page_1",
+          "nodeLineageTag": "515cd1d5-14b4-40c7-b2ee-578037ae03ad",
           "size": {
             "height": 104,
             "width": 234
@@ -230,6 +233,164 @@
       ],
       "name": "Toutes les tables",
       "zoomValue": 56.447393005377734,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 653,
+            "y": 438
+          },
+          "nodeIndex": "dim_carburant",
+          "nodeLineageTag": "5e2b67ca-d5fc-490b-86c7-73088fa4cf7e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 40.87066126992795
+          },
+          "nodeIndex": "dim_departement",
+          "nodeLineageTag": "68951e81-c642-4c24-bcb1-0b673283f9cd",
+          "size": {
+            "height": 297,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 448
+          },
+          "nodeIndex": "dim_type_route",
+          "nodeLineageTag": "b0f94ee0-08b0-4999-9329-af73b811ddea",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 334.81866629447779,
+            "y": 39.461328122689068
+          },
+          "nodeIndex": "fait_prix_departement_jour",
+          "nodeLineageTag": "8f4ac30f-5436-4866-8628-318e78da0936",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 331,
+            "y": 363
+          },
+          "nodeIndex": "fait_prix_route_jour",
+          "nodeLineageTag": "4a848251-8623-40ff-a0e5-13732925a3dd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 329.4093331472389,
+            "y": 695.6786690858944
+          },
+          "nodeIndex": "fait_prix_national_jour",
+          "nodeLineageTag": "30ea0c33-9243-4f6d-bd59-664a44426a39",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 830.81866629447779,
+            "y": 39.461328122689068
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "e1cd6ee4-b86e-4051-ae26-be83057f6c27",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1240.8186662944781,
+            "y": 312.36266741104447
+          },
+          "nodeIndex": "fait_prix_pays_semaine",
+          "nodeLineageTag": "029578f1-d667-43c0-a216-21f4fb9b50ed",
+          "size": {
+            "height": 310,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1241.8186662944779,
+            "y": 90.051994975450171
+          },
+          "nodeIndex": "fait_marche_jour",
+          "nodeLineageTag": "90f02a22-1e97-4871-95d5-31141504b9be",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1239.8186662944777,
+            "y": 652.03067801842735
+          },
+          "nodeIndex": "fait_consommation_pays_annee",
+          "nodeLineageTag": "3ea9220e-e90f-4a56-8c8e-1b55a43f741f",
+          "size": {
+            "height": 173,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1542.0413364969386,
+            "y": 314.77200055828337
+          },
+          "nodeIndex": "dim_pays",
+          "nodeLineageTag": "c5e95ac3-6964-440a-a9ac-a0327d359362",
+          "size": {
+            "height": 309,
+            "width": 234
+          },
+          "zIndex": 10
+        }
+      ],
+      "name": "Constellation",
+      "zoomValue": 70.955543900968834,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

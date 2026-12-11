@@ -1,4 +1,5 @@
 table Mesures_page_2
+	excludeFromModelRefresh
 	lineageTag: 0a0d7c2f-2084-4104-82d4-8790dd7feb2e
 
 	measure 'Prix TTC' = AVERAGE ( fait_prix_pays_semaine[prix_ttc] )
@@ -108,4 +109,6 @@ table Mesures_page_2
 				    #"Colonnes supprimées"
 
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 

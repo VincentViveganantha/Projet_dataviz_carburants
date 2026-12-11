@@ -1,4 +1,5 @@
 table Mesures_page_4
+	excludeFromModelRefresh
 	lineageTag: 397063ca-7720-42b4-8599-17d4ccce5262
 
 	measure 'Remboursement pro' =
@@ -76,4 +77,6 @@ table Mesures_page_4
 				    #"Colonnes supprimées"
 
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 

@@ -1,4 +1,5 @@
 table Mesures_page_3
+	excludeFromModelRefresh
 	lineageTag: 8150cf9e-1842-45f2-a745-6b9d956d9a77
 
 	measure 'Accises en janvier 2026' =
@@ -47,7 +48,7 @@ table Mesures_page_3
 				in
 				    #"Colonnes supprimées"
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 
